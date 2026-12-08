@@ -1512,6 +1512,39 @@
     <h3 class="tienda-config-title">Configuración de la tienda</h3>
 
     <div class="card">
+      <div class="tienda-cfg-head" id="portadaHead" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+        <h3 style="margin:0;">Portada de temporada</h3>
+        <span class="caja-chev">▾</span>
+      </div>
+      <div id="portadaBody" class="caja-collapsed" style="margin-top:10px;">
+        <p style="font-size:13px; color:var(--muted, #8e8e93); margin:0 0 10px;">El banner de arriba de todo en la tienda. Si dejás el título vacío o sin fotos, vuelve la portada fija («Timeless. Crafted. Leather.»).</p>
+        <div class="grid" style="grid-template-columns:1fr;">
+          <label><span>Texto chico de arriba</span>
+            <input type="text" id="cfgPortadaEyebrow" placeholder="Nueva colección · SS 26"></label>
+          <label><span>Título</span>
+            <input type="text" id="cfgPortadaTitulo" placeholder="Sinergia"></label>
+          <label><span>Frase</span>
+            <textarea id="cfgPortadaTexto" rows="2" placeholder="Una frase corta sobre la colección" style="resize:vertical; font-family:inherit;"></textarea></label>
+          <label><span>Texto del botón (vacío = sin botón)</span>
+            <input type="text" id="cfgPortadaBoton" placeholder="Ver colección"></label>
+          <label><span>El botón lleva a</span>
+            <select id="cfgPortadaColeccion"></select></label>
+        </div>
+        <div style="margin-top:12px;">
+          <span style="font-size:13px; font-weight:600;">Fotos</span>
+          <p style="font-size:12px; color:var(--muted, #8e8e93); margin:4px 0 8px;">En computadora se ven de a dos: la 1 con la 2, la 3 con la 4. Conviene alternar una clara y una oscura. En el celular se ven de a una.</p>
+          <div id="portadaFotosGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; margin-bottom:10px;"></div>
+          <input type="file" id="portadaFotosFile" accept="image/*" multiple style="display:none;">
+          <button type="button" class="btn-secondary" id="portadaFotosBtn">＋ Subir fotos</button>
+          <span id="portadaFotosMsg" style="font-size:12px; color:#8e8e93; margin-left:8px;"></span>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button type="button" id="btnGuardarPortada" class="btn-primary">Guardar portada</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="tienda-cfg-head" id="tiendaCfgHead" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
         <h3 style="margin:0;">Ajustes de la tienda</h3>
         <span class="caja-chev">▾</span>
@@ -1872,7 +1905,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.40';
+const APP_VERSION = 'v6.41';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -5397,6 +5430,93 @@ function fillTiendaCfgForm() {
   if (gl) gl.checked = c.google_login === '1' || c.google_login === 'true';
   const el = document.getElementById('cfgEmailLogin');
   if (el) el.checked = c.email_login === '1' || c.email_login === 'true';
+  fillPortadaForm();
+}
+
+// ====== Portada de temporada (tienda_config: portada_*) ======
+let _portadaFotos = [];
+function fillPortadaForm() {
+  const c = state.tiendaCfg || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+  set('cfgPortadaEyebrow', c.portada_eyebrow);
+  set('cfgPortadaTitulo', c.portada_titulo);
+  set('cfgPortadaTexto', c.portada_texto);
+  set('cfgPortadaBoton', c.portada_boton);
+  const sel = document.getElementById('cfgPortadaColeccion');
+  if (sel) {
+    const actual = c.portada_coleccion ?? TIENDA_COLECCION_DEFAULT;
+    sel.innerHTML = `<option value="">Todo el catálogo</option>` + TIENDA_COLECCIONES
+      .map(col => `<option value="${escapeHtml(col.slug)}" ${col.slug === actual ? 'selected' : ''}>${escapeHtml(col.label)}</option>`).join('');
+    if (!actual) sel.value = '';
+  }
+  try { _portadaFotos = JSON.parse(c.portada_fotos || '[]'); } catch (_) { _portadaFotos = []; }
+  if (!Array.isArray(_portadaFotos)) _portadaFotos = [];
+  renderPortadaFotos();
+}
+function renderPortadaFotos() {
+  const grid = document.getElementById('portadaFotosGrid'); if (!grid) return;
+  const btn = 'border:none; background:rgba(0,0,0,.6); color:#fff; border-radius:6px; width:26px; height:26px; cursor:pointer; font-size:13px; padding:0;';
+  grid.innerHTML = _portadaFotos.map((u, i) => `
+    <div style="position:relative; aspect-ratio:2/3; border-radius:8px; overflow:hidden; background:#f2f2f7;">
+      <img src="${escapeHtml(u)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <span style="position:absolute; top:4px; left:4px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; border-radius:6px; padding:2px 6px;">${i + 1}</span>
+      <div style="position:absolute; bottom:4px; left:4px; right:4px; display:flex; justify-content:space-between;">
+        <button type="button" data-pf-mover="${i}" data-dir="-1" title="Mover antes" style="${btn}" ${i === 0 ? 'disabled' : ''}>←</button>
+        <button type="button" data-pf-quitar="${i}" title="Quitar" style="${btn}">✕</button>
+        <button type="button" data-pf-mover="${i}" data-dir="1" title="Mover después" style="${btn}" ${i === _portadaFotos.length - 1 ? 'disabled' : ''}>→</button>
+      </div>
+    </div>`).join('');
+}
+document.getElementById('portadaFotosGrid')?.addEventListener('click', (e) => {
+  const q = e.target.closest('[data-pf-quitar]');
+  if (q) { _portadaFotos.splice(+q.dataset.pfQuitar, 1); renderPortadaFotos(); return; }
+  const m = e.target.closest('[data-pf-mover]');
+  if (m) {
+    const i = +m.dataset.pfMover, j = i + (+m.dataset.dir);
+    if (j < 0 || j >= _portadaFotos.length) return;
+    [_portadaFotos[i], _portadaFotos[j]] = [_portadaFotos[j], _portadaFotos[i]];
+    renderPortadaFotos();
+  }
+});
+document.getElementById('portadaFotosBtn')?.addEventListener('click', () => document.getElementById('portadaFotosFile').click());
+document.getElementById('portadaFotosFile')?.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  const msg = document.getElementById('portadaFotosMsg');
+  for (const f of files) {
+    try {
+      if (msg) msg.textContent = 'Subiendo foto…';
+      const { url, enStorage } = await procesarYSubirFoto(f, 1800, 0.82, 'productos/portada');
+      if (!enStorage) { if (msg) msg.textContent = '⚠️ No se pudo subir a Storage. Probá de nuevo.'; continue; }
+      _portadaFotos.push(url);
+      renderPortadaFotos();
+      if (msg) msg.textContent = '';
+    } catch (err) {
+      console.error('portada foto', err);
+      if (msg) msg.textContent = 'No se pudo procesar la foto. Probá con otra imagen.';
+    }
+  }
+});
+async function guardarPortada() {
+  const val = id => (document.getElementById(id).value || '').trim();
+  const rows = [
+    { clave: 'portada_eyebrow', valor: val('cfgPortadaEyebrow') },
+    { clave: 'portada_titulo', valor: val('cfgPortadaTitulo') },
+    { clave: 'portada_texto', valor: val('cfgPortadaTexto') },
+    { clave: 'portada_boton', valor: val('cfgPortadaBoton') },
+    { clave: 'portada_coleccion', valor: val('cfgPortadaColeccion') },
+    { clave: 'portada_fotos', valor: JSON.stringify(_portadaFotos) },
+  ].map(r => ({ ...r, updated_at: new Date().toISOString() }));
+  try {
+    const { error } = await sb.from('tienda_config').upsert(rows, { onConflict: 'clave' });
+    if (error) throw error;
+    state.tiendaCfg = state.tiendaCfg || {};
+    rows.forEach(r => { state.tiendaCfg[r.clave] = r.valor; });
+    showToast('✓ Portada guardada', '#34c759');
+  } catch (err) {
+    console.error(err);
+    showToast('Error al guardar la portada', '#ff3b30');
+  }
 }
 
 async function guardarTiendaCfg() {
@@ -5443,6 +5563,10 @@ document.getElementById('prodCatChips')?.addEventListener('click', (e) => {
   renderTienda();
 });
 document.getElementById('btnGuardarCfg')?.addEventListener('click', guardarTiendaCfg);
+document.getElementById('btnGuardarPortada')?.addEventListener('click', guardarPortada);
+document.getElementById('portadaHead')?.addEventListener('click', () => {
+  document.getElementById('portadaBody').classList.toggle('caja-collapsed');
+});
 document.getElementById('tiendaCfgHead')?.addEventListener('click', () => {
   document.getElementById('tiendaCfgBody').classList.toggle('caja-collapsed');
 });
