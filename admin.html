@@ -1526,9 +1526,14 @@
           <label><span>Frase</span>
             <textarea id="cfgPortadaTexto" rows="2" placeholder="Una frase corta sobre la colección" style="resize:vertical; font-family:inherit;"></textarea></label>
           <label><span>Texto del botón (vacío = sin botón)</span>
-            <input type="text" id="cfgPortadaBoton" placeholder="Ver colección"></label>
+            <input type="text" id="cfgPortadaBoton" placeholder="Shop now"></label>
           <label><span>El botón lleva a</span>
             <select id="cfgPortadaColeccion"></select></label>
+          <label><span>Diseño en computadora</span>
+            <select id="cfgPortadaEstilo">
+              <option value="costado">Texto a la izquierda, foto a la derecha</option>
+              <option value="completa">Foto a todo el ancho, texto encima</option>
+            </select></label>
         </div>
         <div style="margin-top:12px;">
           <span style="font-size:13px; font-weight:600;">Fotos</span>
@@ -5442,6 +5447,7 @@ function fillPortadaForm() {
   set('cfgPortadaTitulo', c.portada_titulo);
   set('cfgPortadaTexto', c.portada_texto);
   set('cfgPortadaBoton', c.portada_boton);
+  set('cfgPortadaEstilo', c.portada_estilo === 'completa' ? 'completa' : 'costado');
   const sel = document.getElementById('cfgPortadaColeccion');
   if (sel) {
     const actual = c.portada_coleccion ?? TIENDA_COLECCION_DEFAULT;
@@ -5505,6 +5511,7 @@ async function guardarPortada() {
     { clave: 'portada_texto', valor: val('cfgPortadaTexto') },
     { clave: 'portada_boton', valor: val('cfgPortadaBoton') },
     { clave: 'portada_coleccion', valor: val('cfgPortadaColeccion') },
+    { clave: 'portada_estilo', valor: val('cfgPortadaEstilo') },
     { clave: 'portada_fotos', valor: JSON.stringify(_portadaFotos) },
   ].map(r => ({ ...r, updated_at: new Date().toISOString() }));
   try {

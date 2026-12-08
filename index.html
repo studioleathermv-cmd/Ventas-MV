@@ -212,7 +212,22 @@
   .hero-kicker { display: block; font-family: var(--sans); font-size: 10.5px; letter-spacing: 3.4px; text-transform: uppercase; color: var(--muted); font-weight: 400; margin-bottom: 26px; }
   .hero.is-season h1 { font-family: var(--display); font-style: italic; font-weight: 300; text-transform: lowercase; letter-spacing: -0.01em; font-size: clamp(66px, 7.4vw, 128px); line-height: .9; color: var(--ink); }
   .hero.is-season .hero-copy p { margin: 36px auto 38px; max-width: 320px; font-size: 14.5px; line-height: 1.75; letter-spacing: .2px; }
+  /* Botón fino recuadrado (Shop now) */
+  .hero.is-season .hero-link { border: 1px solid var(--ink); padding: 14px 40px 13px; font-size: 10.5px; letter-spacing: 3.2px; font-weight: 400; transition: background .35s ease, color .35s ease; }
+  .hero.is-season .hero-link:hover { background: var(--ink); color: #fff; opacity: 1; letter-spacing: 3.2px; }
+  /* Variante «foto a todo el ancho»: la foto ocupa todo el banner y el texto va
+     encima, a la izquierda, sobre un degradé claro que se funde con la foto. */
+  .hero.is-season.is-full .hero-editorial { display: block; position: relative; min-height: 84vh; }
+  .hero.is-season.is-full .hero-figure { position: absolute; inset: 0; min-height: 0; }
+  .hero.is-season.is-full .hero-figure img { object-position: 62% 18%; }
+  .hero.is-season.is-full .hero-figure::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.82) 26%, rgba(255,255,255,0) 52%); }
+  .hero.is-season.is-full .hero-copy { position: relative; z-index: 4; min-height: 84vh; display: flex; flex-direction: column; justify-content: center; align-items: center; justify-self: start; width: 100%; margin-left: clamp(24px, 6vw, 110px); max-width: 480px; }
   @media (max-width: 860px) {
+    .hero.is-season.is-full .hero-editorial { display: grid; min-height: 0; }
+    .hero.is-season.is-full .hero-figure { position: relative; inset: auto; }
+    .hero.is-season.is-full .hero-figure::after { display: none; }
+    .hero.is-season.is-full .hero-figure img { object-position: center 18%; }
+    .hero.is-season.is-full .hero-copy { min-height: 0; margin: 0; max-width: none; justify-self: center; }
     .hero.is-season .hero-editorial { grid-template-columns: 1fr; min-height: 0; }
     .hero.is-season .hero-figure { min-height: 380px; }
     .hero.is-season .hero-copy { padding: clamp(38px, 9vw, 60px) 24px clamp(44px, 10vw, 68px); }
@@ -1660,10 +1675,11 @@ function renderHero() {
     def.hidden = false;
     hero.classList.remove('has-media', 'is-campaign');
     hero.classList.add('is-editorial', 'is-season');
+    hero.classList.toggle('is-full', pc.estilo === 'completa');
     renderPortadaTemporada(pc);
     return;
   }
-  hero.classList.remove('is-season');
+  hero.classList.remove('is-season', 'is-full');
   // Sin media propia configurada → hero editorial dividido (texto + foto de campaña).
   if (!(store.media && store.media.length)) {
     car.innerHTML = '';
@@ -1700,6 +1716,7 @@ function portadaCfg() {
     texto: String(c.portada_texto || '').trim(),
     boton: String(c.portada_boton || '').trim(),
     href: /^[\w-]+$/.test(col) ? '#/shop/' + col : '#/shop',
+    estilo: String(c.portada_estilo || '').trim() === 'completa' ? 'completa' : 'costado',
     fotos,
   };
 }
