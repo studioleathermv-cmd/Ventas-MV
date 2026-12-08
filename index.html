@@ -25,7 +25,7 @@
 <title>MV Leather Studio · Camperas de cuero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+Display:ital,wght@1,200&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>/* Tema fijo claro (la marca es siempre blanca; se ignora el modo oscuro del sistema) */document.documentElement.setAttribute('data-theme','light');try{localStorage.setItem('mv_theme','light');}catch(e){}</script>
 <style>
@@ -202,32 +202,21 @@
   .hf-dots { position: absolute; bottom: 18px; left: 0; right: 0; z-index: 4; display: flex; gap: 8px; justify-content: center; }
   .hf-dot { width: 8px; height: 8px; border-radius: 50%; border: none; background: rgba(255,255,255,.55); cursor: pointer; padding: 0; transition: all .25s; }
   .hf-dot.active { background: #fff; width: 22px; border-radius: 5px; }
-  /* Portada de temporada (editable desde el panel): dos fotos que se funden en
-     el centro, con el título encima. Computadora: izquierda/derecha. Celular: arriba/abajo. */
-  .hero.is-season { min-height: 0; display: block; background: #17110c; }
-  .hero.is-season::after { display: none; }
-  .hs { position: relative; width: 100%; height: min(88vh, 940px); min-height: 540px; overflow: hidden; background: #17110c; }
-  .hs .hf-slide { position: absolute; inset: 0; }
-  .hs .hf-slide img { position: absolute; top: 0; height: 100%; width: 64%; object-fit: cover; object-position: center 22%; }
-  .hs .hf-slide img.hs-a { left: 0; -webkit-mask-image: linear-gradient(to right, #000 52%, transparent 100%); mask-image: linear-gradient(to right, #000 52%, transparent 100%); }
-  .hs .hf-slide img.hs-b { right: 0; -webkit-mask-image: linear-gradient(to left, #000 52%, transparent 100%); mask-image: linear-gradient(to left, #000 52%, transparent 100%); }
-  .hs .hf-slide img.hs-a:only-child { width: 100%; -webkit-mask-image: none; mask-image: none; }
-  .hs-veil { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse 34% 46% at 50% 50%, rgba(18,12,7,.42) 0%, rgba(18,12,7,0) 100%); }
-  .hs-copy { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #fbf3e6; pointer-events: none; }
-  .hs-copy > * { pointer-events: auto; }
-  .hs-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: 3.2px; text-transform: uppercase; color: rgba(251,243,230,.82); margin-bottom: 14px; }
-  .hero .hs-copy h1 { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; text-transform: lowercase; letter-spacing: -0.04em; font-size: clamp(68px, 11.5vw, 184px); line-height: .92; color: #fbf3e6; text-shadow: 0 2px 34px rgba(0,0,0,.28); }
-  .hero .hs-copy p { font-size: 16px; line-height: 1.6; color: rgba(251,243,230,.9); margin: 18px 0 30px; max-width: 420px; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
-  .hs-copy .hero-link { color: #fbf3e6; border-bottom-color: rgba(251,243,230,.7); }
-  .hs .hf-dots { z-index: 5; }
+  /* Portada de temporada (editable desde el panel): texto a la izquierda y un
+     carrusel de fotos a la derecha, en una columna con proporción de foto vertical
+     para que las fotos de campaña entren casi enteras. Título fino: Noto Serif Display Thin Italic (200). */
+  .hero.is-season .hero-editorial { grid-template-columns: 1fr min(46vw, calc(84vh * 0.74)); min-height: 84vh; }
+  .hero.is-season .hero-figure { min-height: 84vh; }
+  .hero.is-season .hero-figure img { object-position: center 24%; }
+  .hero.is-season .hero-copy { justify-self: center; text-align: center; max-width: 560px; padding-left: clamp(24px, 4vw, 64px); padding-right: clamp(24px, 4vw, 64px); }
+  .hero-kicker { display: block; font-family: var(--sans); font-size: 10.5px; letter-spacing: 3.4px; text-transform: uppercase; color: var(--muted); font-weight: 400; margin-bottom: 26px; }
+  .hero.is-season h1 { font-family: 'Noto Serif Display', var(--display); font-style: italic; font-weight: 200; text-transform: lowercase; letter-spacing: -0.02em; font-size: clamp(70px, 8.4vw, 140px); line-height: .9; color: var(--ink); }
+  .hero.is-season .hero-copy p { margin: 36px auto 38px; max-width: 320px; font-size: 14.5px; line-height: 1.75; letter-spacing: .2px; }
   @media (max-width: 860px) {
-    .hs { height: 88vh; min-height: 560px; }
-    .hs .hf-slide img { width: 100%; height: 62%; }
-    .hs .hf-slide img.hs-a { top: 0; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
-    .hs .hf-slide img.hs-b { top: auto; bottom: 0; object-position: center 40%; -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%); mask-image: linear-gradient(to top, #000 55%, transparent 100%); }
-    .hs .hf-slide img.hs-a:only-child { height: 100%; }
-    .hs-veil { background: radial-gradient(ellipse 90% 26% at 50% 50%, rgba(18,12,7,.55) 0%, rgba(18,12,7,0) 100%); }
-    .hero .hs-copy p { font-size: 15px; margin: 12px 0 22px; }
+    .hero.is-season .hero-editorial { grid-template-columns: 1fr; min-height: 0; }
+    .hero.is-season .hero-figure { min-height: 380px; }
+    .hero.is-season .hero-copy { padding: clamp(38px, 9vw, 60px) 24px clamp(44px, 10vw, 68px); }
+    .hero.is-season h1 { font-size: clamp(66px, 20vw, 104px); }
   }
   @media (max-width: 860px) {
     .hero-editorial { grid-template-columns: 1fr; min-height: 0; }
@@ -984,7 +973,6 @@
 <!-- ===== HERO ===== -->
 <section class="hero home-sec" id="hero">
   <div class="hero-carousel" id="heroCarousel"></div>
-  <div class="hs" id="heroSeason" hidden></div>
   <div class="hero-editorial" id="heroDefault" hidden>
     <div class="hero-copy">
       <h1>Timeless.<br>Crafted.<br>Leather.</h1>
@@ -1666,17 +1654,15 @@ function renderHero() {
   const car = $('#heroCarousel'), def = $('#heroDefault'), hero = $('#hero');
   clearInterval(heroTimer);
   // Portada de temporada cargada en el panel → hero editorial con sus textos y fotos.
-  const pc = portadaCfg(), season = $('#heroSeason');
-  if (pc && season) {
+  const pc = portadaCfg();
+  if (pc && def) {
     car.innerHTML = '';
-    if (def) def.hidden = true;
-    season.hidden = false;
-    hero.classList.remove('has-media', 'is-campaign', 'is-editorial');
-    hero.classList.add('is-season');
+    def.hidden = false;
+    hero.classList.remove('has-media', 'is-campaign');
+    hero.classList.add('is-editorial', 'is-season');
     renderPortadaTemporada(pc);
     return;
   }
-  if (season) { season.hidden = true; season.innerHTML = ''; }
   hero.classList.remove('is-season');
   // Sin media propia configurada → hero editorial dividido (texto + foto de campaña).
   if (!(store.media && store.media.length)) {
@@ -1718,23 +1704,18 @@ function portadaCfg() {
   };
 }
 function renderPortadaTemporada(pc) {
-  const box = $('#heroSeason'); if (!box) return;
-  // Las fotos van de a dos (1 con 2, 3 con 4…) y se funden en el centro.
-  const grupos = [];
-  for (let i = 0; i < pc.fotos.length; i += 2) grupos.push(pc.fotos.slice(i, i + 2));
+  const def = $('#heroDefault'), fig = $('#heroFigure');
+  const copy = def && def.querySelector('.hero-copy');
+  if (!copy || !fig) return;
+  copy.innerHTML = (pc.kicker ? `<span class="hero-kicker">${esc(pc.kicker)}</span>` : '')
+    + `<h1>${esc(pc.titulo)}</h1>`
+    + (pc.texto ? `<p>${esc(pc.texto)}</p>` : '')
+    + (pc.boton ? `<a class="hero-link" href="${esc(pc.href)}">${esc(pc.boton)}</a>` : '');
+  // Carrusel: una foto por vez, pasan solas.
   const alt = `Campaña ${pc.titulo} — MV Leather Studio`;
-  box.innerHTML = grupos.map((g, i) => `<div class="hf-slide ${i === 0 ? 'active' : ''}" aria-hidden="${i === 0 ? 'false' : 'true'}">${
-      g.map((u, k) => `<img class="${k === 0 ? 'hs-a' : 'hs-b'}" src="${esc(u)}" alt="${esc(alt)}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">`).join('')
-    }</div>`).join('')
-    + `<div class="hs-veil"></div>
-    <div class="hs-copy">
-      ${pc.kicker ? `<span class="hs-kicker">${esc(pc.kicker)}</span>` : ''}
-      <h1>${esc(pc.titulo)}</h1>
-      ${pc.texto ? `<p>${esc(pc.texto)}</p>` : ''}
-      ${pc.boton ? `<a class="hero-link" href="${esc(pc.href)}">${esc(pc.boton)}</a>` : ''}
-    </div>`
-    + (grupos.length > 1 ? `<div class="hf-dots" aria-hidden="true">${grupos.map((_, i) => `<button class="hf-dot ${i === 0 ? 'active' : ''}" data-hf="${i}" aria-label="Fotos ${i + 1}"></button>`).join('')}</div>` : '');
-  initHeroFigure(box);
+  fig.innerHTML = pc.fotos.map((u, i) => `<img class="hf-slide ${i === 0 ? 'active' : ''}" src="${esc(u)}" alt="${esc(alt)}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async" aria-hidden="${i === 0 ? 'false' : 'true'}">`).join('')
+    + (pc.fotos.length > 1 ? `<div class="hf-dots" aria-hidden="true">${pc.fotos.map((_, i) => `<button class="hf-dot ${i === 0 ? 'active' : ''}" data-hf="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>` : '');
+  initHeroFigure(fig);
 }
 // Autoplay solo si hay varios slides, el usuario no pidió menos movimiento y la pestaña está visible.
 function heroAutoplayOK() {
