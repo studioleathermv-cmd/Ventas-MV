@@ -324,9 +324,8 @@
 
   /* ===== Filosofía (declaración) ===== */
   .statement { background: var(--duo-bg, var(--beige)); }
-  .statement-inner { text-align: center; padding: clamp(64px, 9vw, 120px) 20px; }
-  .statement h2 { font-size: clamp(34px, 4.6vw, 66px); line-height: 1.08; font-weight: 300; font-style: italic; letter-spacing: -0.01em; max-width: 22ch; margin: 0 auto; }
-  .statement-sub { margin: clamp(18px, 2vw, 26px) 0 0; font-family: var(--sans); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
+  .statement-inner { text-align: center; padding: clamp(78px, 12vw, 150px) 20px; }
+  .statement h2 { font-size: clamp(27px, 4vw, 48px); line-height: 1.18; font-weight: 500; letter-spacing: -0.3px; max-width: 24ch; margin: 0 auto; }
   .statement-link { display: inline-block; margin-top: clamp(30px, 4vw, 46px); font-family: var(--sans); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; text-decoration: none; transition: opacity .3s; }
   .statement-link:hover { opacity: .55; }
 
@@ -902,28 +901,28 @@
   .badge-estado { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: #eee6d8; color: var(--leather-dark); font-weight: 600; }
 
   .newsletter { background: var(--surface); border-top: 1px solid var(--line); }
-  /* Instagram — título centrado y tira de fotos de campaña a todo el ancho */
-  .ig-section { padding: clamp(64px, 8vw, 104px) 0 0; background: var(--bg); }
-  .ig-head { text-align: center; padding: 0 20px clamp(28px, 3.5vw, 44px); }
-  .ig-kicker { display: block; font-family: var(--sans); font-size: 10.5px; letter-spacing: 3.4px; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
-  .ig-title { font-family: var(--display); font-style: italic; font-weight: 300; font-size: clamp(34px, 4vw, 56px); line-height: 1.05; margin: 0; color: var(--ink); }
-  .ig-handle { display: inline-block; margin-top: 18px; font-family: var(--sans); font-size: 12px; letter-spacing: .08em; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; text-decoration: none; transition: opacity .3s; }
+  /* Instagram — bloque editorial con feed 3×3 (imágenes de la marca) */
+  .ig-editorial { display: grid; grid-template-columns: 40% 60%; align-items: center; gap: clamp(30px, 5vw, 64px); }
+  .ig-title { font-family: var(--display); font-size: clamp(30px, 4vw, 48px); line-height: 1.05; margin: 10px 0 0; color: var(--ink); }
+  .ig-handle { display: inline-block; margin-top: 22px; font-family: var(--sans); font-size: 13px; letter-spacing: .06em; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; text-decoration: none; transition: opacity .3s; }
   .ig-handle:hover { opacity: .55; }
-  .ig-feed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .ig-feed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .ig-feed:empty { display: none; }
-  .ig-cell { display: block; aspect-ratio: 4 / 5; background-size: cover; background-position: center 22%; background-color: var(--media-bg); transition: opacity .4s; }
+  .ig-cell { display: block; aspect-ratio: 1; background-size: cover; background-position: center 22%; background-color: var(--media-bg); transition: opacity .4s; }
   .ig-cell:hover { opacity: .82; }
   @media (max-width: 760px) {
-    .ig-feed { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .ig-editorial { grid-template-columns: 1fr; text-align: center; gap: 28px; }
+    .ig-feed { width: 100%; max-width: 420px; margin: 0 auto; }
   }
-  /* Categorías de la colección: 4 fotos en blanco y negro (primer plano), nombre abajo */
+
+  /* Shop now por categoría (de toda la tienda): 4 fotos en primer plano, nombre abajo */
   .cats-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 7vw, 100px) clamp(16px, 3.4vw, 48px); }
   .cats-title { text-align: center; font-family: var(--sans); font-weight: 300; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); margin: 0 0 clamp(30px, 4.4vw, 62px); }
   .cats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.7vw, 26px); }
   .cat-card { display: block; text-decoration: none; color: var(--ink); }
   .cat-media { display: block; position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: #d9d9d6; }
-  .cat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12); transform: scale(var(--z, 1)); transform-origin: var(--f, 50% 40%); transition: filter .9s ease, transform 1.6s ease; }
-  .cat-card:hover .cat-media img { filter: grayscale(0) contrast(1); transform: scale(calc(var(--z, 1) * 1.03)); }
+  .cat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--z, 1)); transform-origin: var(--f, 50% 40%); transition: transform 1.6s ease; }
+  .cat-card:hover .cat-media img { transform: scale(calc(var(--z, 1) * 1.03)); }
   .cat-label { display: block; text-align: center; margin-top: 18px; font-family: var(--sans); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; }
   @media (max-width: 860px) {
     .cats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -1078,7 +1077,7 @@
   <div class="hero-duo" id="heroDuo" hidden></div>
 </section>
 
-<!-- ===== CATEGORÍAS DE LA COLECCIÓN (tienda_config: home_categorias) ===== -->
+<!-- ===== SHOP NOW POR CATEGORÍA (tienda_config: home_categorias) ===== -->
 <section class="cats-sec home-sec" id="catsSec" hidden>
   <div class="cats-wrap">
     <h2 class="cats-title" id="catsTitle"></h2>
@@ -1089,8 +1088,7 @@
 <!-- ===== FILOSOFÍA ===== -->
 <section class="statement home-sec">
   <div class="wrap statement-inner">
-    <h2>Piezas que trascienden temporadas.</h2>
-    <p class="statement-sub">Hechas para formar parte de tu historia.</p>
+    <h2>Piezas que trascienden temporadas.<br>Hechas para formar parte de tu historia.</h2>
   </div>
 </section>
 
@@ -1103,13 +1101,15 @@
 </section>
 
 <!-- ===== INSTAGRAM ===== -->
-<section class="ig-section home-sec" id="instagram" hidden>
-  <div class="ig-head">
-    <span class="ig-kicker">Instagram</span>
-    <h2 class="ig-title">Mirá nuestro Instagram</h2>
-    <a class="ig-handle" id="igFollowBtn" href="#" target="_blank" rel="noopener">@mv.leather.studio →</a>
+<section class="section ig-section home-sec" id="instagram" hidden>
+  <div class="wrap ig-editorial">
+    <div class="ig-text">
+      <span class="eyebrow">Community</span>
+      <h2 class="ig-title">Follow our world.</h2>
+      <a class="ig-handle" id="igFollowBtn" href="#" target="_blank" rel="noopener">@mv.leather.studio →</a>
+    </div>
+    <div class="ig-feed" id="igGrid"></div>
   </div>
-  <div class="ig-feed" id="igGrid"></div>
 </section>
 
 <!-- ===== LO ESENCIAL ===== -->
@@ -1345,7 +1345,7 @@
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.47';
+const STORE_VERSION = 'v6.48';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -1715,7 +1715,7 @@ function renderInstagram() {
   try { imgs = JSON.parse(store.cfg.ig_fotos || '[]'); } catch (_) { imgs = []; }
   imgs = Array.isArray(imgs) ? imgs.filter(u => typeof u === 'string' && u.trim()) : [];
   if (!imgs.length) (store.productos || []).forEach(p => { const a = arr(p.imagenes); if (a[0]) imgs.push(a[0]); });
-  const grid = imgs.slice(0, 6);
+  const grid = imgs.slice(0, 9);
   if (!handle && !grid.length) { sec.hidden = true; return; }
   sec.hidden = false;
   const btn = $('#igFollowBtn');
@@ -1724,7 +1724,7 @@ function renderInstagram() {
   const url = handle ? `https://instagram.com/${handle}` : '#';
   if (g) g.innerHTML = grid.map(src => `<a class="ig-cell" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Ver en Instagram" style="background-image:url('${esc(src)}')"></a>`).join('');
 }
-// ---------- categorías de la colección (tienda_config: home_categorias) ----------
+// ---------- shop now por categoría (tienda_config: home_categorias) ----------
 // { titulo, items: [{ label, categoria, foto, foco: '50% 40%', zoom: 1.4 }] }. Si está cargado,
 // reemplaza a «Nuestros favoritos».
 function renderCategorias() {
