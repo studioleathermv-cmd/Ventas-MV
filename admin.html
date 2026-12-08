@@ -1872,7 +1872,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.39';
+const APP_VERSION = 'v6.40';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -4576,10 +4576,11 @@ const TIENDA_TALLES     = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Único'];
 // Colecciones de la tienda (deben coincidir con los slugs de index.html).
 // El drop-down "Shop All" arma sus solapas a partir de la colección de cada producto.
 const TIENDA_COLECCIONES = [
+  { slug: 'sinergia-ss26',    label: 'Sinergia · SS 26' },
   { slug: 'foundations-aw26', label: 'Foundations · AW 26' },
   { slug: 'all-year',         label: 'All Year Basics' },
 ];
-const TIENDA_COLECCION_DEFAULT = 'foundations-aw26';
+const TIENDA_COLECCION_DEFAULT = 'sinergia-ss26';
 
 function arr(v) { return Array.isArray(v) ? v : (v ? [v] : []); }
 

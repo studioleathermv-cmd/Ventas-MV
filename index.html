@@ -1234,7 +1234,7 @@
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.43';
+const STORE_VERSION = 'v6.44';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -1781,10 +1781,11 @@ function categorias() {
   return ['all', ...set];
 }
 // ---------- colecciones (Shop) ----------
-// Colección de un producto: si no tiene `coleccion` definida, cae en la actual (Foundations AW26).
-const COLECCION_DEFAULT = 'foundations-aw26';
+// Colección de un producto: si no tiene `coleccion` definida, cae en la actual (Sinergia SS26).
+const COLECCION_DEFAULT = 'sinergia-ss26';
 const COLECCIONES = [
-  { slug: 'foundations-aw26', label: 'Foundations · AW 26', nota: 'Colección actual' },
+  { slug: 'sinergia-ss26', label: 'Sinergia · SS 26', nota: 'Colección actual' },
+  { slug: 'foundations-aw26', label: 'Foundations · AW 26' },
   { slug: 'all-year', label: 'All Year Basics', nota: 'Piezas de todo el año' },
 ];
 function colProd(p) {
@@ -2003,7 +2004,7 @@ function renderGrid() {
     return;
   }
   const view = store.gridView || '2';
-  // "Ver todo" (sin colección elegida): agrupar por colección, con Foundations
+  // "Ver todo" (sin colección elegida): agrupar por colección, con la actual (Sinergia)
   // primero, para que las piezas premium no se pierdan entre los básicos.
   const agrupar = !store.coleccion && store.filtro !== '__ofertas__';
   if (agrupar) {
