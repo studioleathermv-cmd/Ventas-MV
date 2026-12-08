@@ -202,13 +202,33 @@
   .hf-dots { position: absolute; bottom: 18px; left: 0; right: 0; z-index: 4; display: flex; gap: 8px; justify-content: center; }
   .hf-dot { width: 8px; height: 8px; border-radius: 50%; border: none; background: rgba(255,255,255,.55); cursor: pointer; padding: 0; transition: all .25s; }
   .hf-dot.active { background: #fff; width: 22px; border-radius: 5px; }
-  /* Portada de temporada (editable desde el panel): en computadora las fotos van
-     de a dos (díptico) para que las verticales entren casi enteras. */
-  .hero-kicker { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 20px; }
-  div.hf-slide { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
-  .hero-figure.is-diptych div.hf-slide { grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); }
-  .hero-figure.is-diptych div.hf-slide img:only-child { grid-column: 1 / -1; }
-  .hero-figure div.hf-slide img { position: static; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+  /* Portada de temporada (editable desde el panel): dos fotos que se funden en
+     el centro, con el título encima. Computadora: izquierda/derecha. Celular: arriba/abajo. */
+  .hero.is-season { min-height: 0; display: block; background: #17110c; }
+  .hero.is-season::after { display: none; }
+  .hs { position: relative; width: 100%; height: min(88vh, 940px); min-height: 540px; overflow: hidden; background: #17110c; }
+  .hs .hf-slide { position: absolute; inset: 0; }
+  .hs .hf-slide img { position: absolute; top: 0; height: 100%; width: 64%; object-fit: cover; object-position: center 22%; }
+  .hs .hf-slide img.hs-a { left: 0; -webkit-mask-image: linear-gradient(to right, #000 52%, transparent 100%); mask-image: linear-gradient(to right, #000 52%, transparent 100%); }
+  .hs .hf-slide img.hs-b { right: 0; -webkit-mask-image: linear-gradient(to left, #000 52%, transparent 100%); mask-image: linear-gradient(to left, #000 52%, transparent 100%); }
+  .hs .hf-slide img.hs-a:only-child { width: 100%; -webkit-mask-image: none; mask-image: none; }
+  .hs-veil { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse 34% 46% at 50% 50%, rgba(18,12,7,.42) 0%, rgba(18,12,7,0) 100%); }
+  .hs-copy { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #fbf3e6; pointer-events: none; }
+  .hs-copy > * { pointer-events: auto; }
+  .hs-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: 3.2px; text-transform: uppercase; color: rgba(251,243,230,.82); margin-bottom: 14px; }
+  .hero .hs-copy h1 { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; text-transform: lowercase; letter-spacing: -0.04em; font-size: clamp(68px, 11.5vw, 184px); line-height: .92; color: #fbf3e6; text-shadow: 0 2px 34px rgba(0,0,0,.28); }
+  .hero .hs-copy p { font-size: 16px; line-height: 1.6; color: rgba(251,243,230,.9); margin: 18px 0 30px; max-width: 420px; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+  .hs-copy .hero-link { color: #fbf3e6; border-bottom-color: rgba(251,243,230,.7); }
+  .hs .hf-dots { z-index: 5; }
+  @media (max-width: 860px) {
+    .hs { height: 88vh; min-height: 560px; }
+    .hs .hf-slide img { width: 100%; height: 62%; }
+    .hs .hf-slide img.hs-a { top: 0; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
+    .hs .hf-slide img.hs-b { top: auto; bottom: 0; object-position: center 40%; -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%); mask-image: linear-gradient(to top, #000 55%, transparent 100%); }
+    .hs .hf-slide img.hs-a:only-child { height: 100%; }
+    .hs-veil { background: radial-gradient(ellipse 90% 26% at 50% 50%, rgba(18,12,7,.55) 0%, rgba(18,12,7,0) 100%); }
+    .hero .hs-copy p { font-size: 15px; margin: 12px 0 22px; }
+  }
   @media (max-width: 860px) {
     .hero-editorial { grid-template-columns: 1fr; min-height: 0; }
     /* Altura FIJA proporcional a la foto (933x1400 → 150vw) para que la imagen se vea
@@ -964,6 +984,7 @@
 <!-- ===== HERO ===== -->
 <section class="hero home-sec" id="hero">
   <div class="hero-carousel" id="heroCarousel"></div>
+  <div class="hs" id="heroSeason" hidden></div>
   <div class="hero-editorial" id="heroDefault" hidden>
     <div class="hero-copy">
       <h1>Timeless.<br>Crafted.<br>Leather.</h1>
@@ -1645,15 +1666,18 @@ function renderHero() {
   const car = $('#heroCarousel'), def = $('#heroDefault'), hero = $('#hero');
   clearInterval(heroTimer);
   // Portada de temporada cargada en el panel → hero editorial con sus textos y fotos.
-  const pc = portadaCfg();
-  if (pc && def) {
+  const pc = portadaCfg(), season = $('#heroSeason');
+  if (pc && season) {
     car.innerHTML = '';
-    def.hidden = false;
-    hero.classList.remove('has-media', 'is-campaign');
-    hero.classList.add('is-editorial');
+    if (def) def.hidden = true;
+    season.hidden = false;
+    hero.classList.remove('has-media', 'is-campaign', 'is-editorial');
+    hero.classList.add('is-season');
     renderPortadaTemporada(pc);
     return;
   }
+  if (season) { season.hidden = true; season.innerHTML = ''; }
+  hero.classList.remove('is-season');
   // Sin media propia configurada → hero editorial dividido (texto + foto de campaña).
   if (!(store.media && store.media.length)) {
     car.innerHTML = '';
@@ -1693,33 +1717,24 @@ function portadaCfg() {
     fotos,
   };
 }
-const MQ_DIPTICO = window.matchMedia ? matchMedia('(min-width: 861px)') : null;
 function renderPortadaTemporada(pc) {
-  const def = $('#heroDefault'), fig = $('#heroFigure');
-  const copy = def && def.querySelector('.hero-copy');
-  if (!copy || !fig) return;
-  copy.innerHTML = (pc.kicker ? `<span class="hero-kicker">${esc(pc.kicker)}</span>` : '')
-    + `<h1>${esc(pc.titulo)}</h1>`
-    + (pc.texto ? `<p>${esc(pc.texto)}</p>` : '')
-    + (pc.boton ? `<a class="hero-link" href="${esc(pc.href)}">${esc(pc.boton)}</a>` : '');
-  // Computadora: de a dos (1 con 2, 3 con 4…). Celular: de a una.
-  const pares = !!(MQ_DIPTICO && MQ_DIPTICO.matches) && pc.fotos.length >= 2;
+  const box = $('#heroSeason'); if (!box) return;
+  // Las fotos van de a dos (1 con 2, 3 con 4…) y se funden en el centro.
   const grupos = [];
-  if (pares) for (let i = 0; i < pc.fotos.length; i += 2) grupos.push(pc.fotos.slice(i, i + 2));
-  else pc.fotos.forEach(u => grupos.push([u]));
+  for (let i = 0; i < pc.fotos.length; i += 2) grupos.push(pc.fotos.slice(i, i + 2));
   const alt = `Campaña ${pc.titulo} — MV Leather Studio`;
-  fig.classList.toggle('is-diptych', pares);
-  fig.innerHTML = grupos.map((g, i) => `<div class="hf-slide ${i === 0 ? 'active' : ''}" aria-hidden="${i === 0 ? 'false' : 'true'}">${
-      g.map(u => `<img src="${esc(u)}" alt="${esc(alt)}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">`).join('')
+  box.innerHTML = grupos.map((g, i) => `<div class="hf-slide ${i === 0 ? 'active' : ''}" aria-hidden="${i === 0 ? 'false' : 'true'}">${
+      g.map((u, k) => `<img class="${k === 0 ? 'hs-a' : 'hs-b'}" src="${esc(u)}" alt="${esc(alt)}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">`).join('')
     }</div>`).join('')
-    + (grupos.length > 1 ? `<div class="hf-dots" aria-hidden="true">${grupos.map((_, i) => `<button class="hf-dot ${i === 0 ? 'active' : ''}" data-hf="${i}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>` : '');
-  initHeroFigure();
-}
-// Al pasar de computadora a celular (o al revés) se rearma: díptico ⇆ una foto.
-if (MQ_DIPTICO) {
-  const onMq = () => { const pc = portadaCfg(); if (pc) renderPortadaTemporada(pc); };
-  if (MQ_DIPTICO.addEventListener) MQ_DIPTICO.addEventListener('change', onMq);
-  else if (MQ_DIPTICO.addListener) MQ_DIPTICO.addListener(onMq);
+    + `<div class="hs-veil"></div>
+    <div class="hs-copy">
+      ${pc.kicker ? `<span class="hs-kicker">${esc(pc.kicker)}</span>` : ''}
+      <h1>${esc(pc.titulo)}</h1>
+      ${pc.texto ? `<p>${esc(pc.texto)}</p>` : ''}
+      ${pc.boton ? `<a class="hero-link" href="${esc(pc.href)}">${esc(pc.boton)}</a>` : ''}
+    </div>`
+    + (grupos.length > 1 ? `<div class="hf-dots" aria-hidden="true">${grupos.map((_, i) => `<button class="hf-dot ${i === 0 ? 'active' : ''}" data-hf="${i}" aria-label="Fotos ${i + 1}"></button>`).join('')}</div>` : '');
+  initHeroFigure(box);
 }
 // Autoplay solo si hay varios slides, el usuario no pidió menos movimiento y la pestaña está visible.
 function heroAutoplayOK() {
@@ -2911,9 +2926,9 @@ $('#featGrid').addEventListener('click', (e) => {
 });
 // Carrusel del hero dividido (fotos que rotan). Se vuelve a iniciar cuando la
 // portada de temporada reemplaza las fotos fijas.
-function initHeroFigure() {
+function initHeroFigure(fig) {
   if (hfTimer) { clearInterval(hfTimer); hfTimer = null; }
-  const fig = document.getElementById('heroFigure'); if (!fig) return;
+  fig = fig || document.getElementById('heroFigure'); if (!fig) return;
   const slides = fig.querySelectorAll('.hf-slide'); if (slides.length < 2) return;
   const dots = fig.querySelectorAll('.hf-dot');
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
