@@ -233,6 +233,62 @@
     .hero.is-season .hero-copy { padding: clamp(38px, 9vw, 60px) 24px clamp(44px, 10vw, 68px); }
     .hero.is-season h1 { font-size: clamp(66px, 20vw, 104px); }
   }
+  /* Portada en dos pantallas (portada_estilo = dos-pantallas).
+     1) Portada: foto a la izquierda que se funde, sólo sobre la pared vacía,
+        con un panel del mismo color del fondo de la foto (--duo-bg).
+     2) A los segundos pasa con fundido a un tríptico (la foto del medio más ancha),
+        cada foto lleva a su prenda. En celular: portada y abajo galería deslizable. */
+  .hero.is-duo { display: block; background: var(--duo-bg, #efefe3); color: #131313; }
+  .hero.is-duo .hero-editorial, .hero.is-duo .hero-carousel { display: none; }
+  .hero-duo { position: relative; height: 84vh; min-height: 560px; max-height: 940px; background: var(--duo-bg, #efefe3); }
+  .duo-screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 0s linear 1.4s; z-index: 1; }
+  .duo-screen.active { opacity: 1; visibility: visible; transition: opacity 1.4s ease; z-index: 2; }
+  .duo-portada { display: grid; grid-template-columns: 56fr 44fr; }
+  .duo-foto { position: relative; overflow: hidden; }
+  .duo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0% 16%;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0,0,0,.5) 63%, rgba(0,0,0,.12) 68%, transparent 72%);
+            mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0,0,0,.5) 63%, rgba(0,0,0,.12) 68%, transparent 72%); }
+  .duo-copy { align-self: center; justify-self: center; text-align: center; padding: 40px clamp(24px, 4vw, 64px); margin-left: -6vw; position: relative; z-index: 2; }
+  .duo-copy .hero-kicker { color: #131313; margin-bottom: 26px; }
+  .duo-copy h1 { font-family: var(--display); font-style: italic; font-weight: 300; text-transform: lowercase; letter-spacing: -0.01em; font-size: clamp(70px, 8vw, 138px); line-height: .9; color: #131313; margin: 0; }
+  .duo-copy p { margin: 26px auto 0; max-width: 340px; font-family: var(--display); font-style: italic; font-size: clamp(20px, 1.65vw, 24px); line-height: 1.35; color: #4a4540; }
+  .duo-copy .hero-link { display: inline-block; margin-top: 40px; color: #131313; border: 1px solid #131313; padding: 14px 40px 13px; font-size: 10.5px; letter-spacing: 3.2px; font-weight: 400; text-transform: uppercase; transition: background .35s ease, color .35s ease; }
+  .duo-copy .hero-link:hover { background: #131313; color: #fff; opacity: 1; letter-spacing: 3.2px; }
+  .duo-triptico { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; height: 100%; }
+  .duo-item { position: relative; overflow: hidden; display: block; background: var(--duo-bg, #efefe3); }
+  .duo-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; transition: transform 1.6s ease; }
+  .duo-item:hover img { transform: scale(1.025); }
+  .duo-cap { position: absolute; left: 22px; bottom: 22px; z-index: 2; font-family: var(--sans); font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s ease; }
+  .duo-item:hover .duo-cap, .duo-item:focus-visible .duo-cap { opacity: 1; transform: none; }
+  .duo-dots { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 5; display: flex; justify-content: center; gap: 10px; }
+  .duo-dot { width: 26px; height: 14px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+  .duo-dot::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: rgba(19,19,19,.28); transition: background .4s; }
+  .duo-dot.active::before { background: #131313; }
+  .hero-duo.on-trip .duo-dot::before { background: rgba(255,255,255,.5); }
+  .hero-duo.on-trip .duo-dot.active::before { background: #fff; }
+  .hero-duo.on-trip .duo-dot::before { box-shadow: 0 0 3px rgba(0,0,0,.35); }
+  .duo-gdots { display: none; }
+  @media (max-width: 860px) {
+    .hero-duo { height: auto; min-height: 0; max-height: none; }
+    .duo-screen, .duo-screen.active { position: relative; inset: auto; opacity: 1; visibility: visible; transition: none; }
+    .duo-portada { grid-template-columns: 1fr; }
+    .duo-foto { height: 118vw; max-height: 78vh; }
+    .duo-foto img { object-position: 30% 12%;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+              mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%); }
+    .duo-copy { margin: -8px 0 0; padding: 8px 24px 52px; }
+    .duo-copy h1 { font-size: clamp(66px, 20vw, 104px); }
+    .duo-copy .hero-link { margin-top: 32px; }
+    .duo-triptico { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .duo-triptico::-webkit-scrollbar { display: none; }
+    .duo-item { flex: 0 0 100%; height: 125vw; max-height: 84vh; scroll-snap-align: start; }
+    .duo-cap { opacity: 1; transform: none; left: 18px; bottom: 44px; }
+    .duo-dots { display: none; }
+    .duo-gdots { display: flex; position: absolute; left: 0; right: 0; bottom: 18px; z-index: 5; justify-content: center; gap: 8px; pointer-events: none; }
+    .duo-gdot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.55); transition: all .25s; }
+    .duo-gdot.active { background: #fff; width: 20px; border-radius: 5px; }
+    .duo-galeria { position: relative; }
+  }
   @media (max-width: 860px) {
     .hero-editorial { grid-template-columns: 1fr; min-height: 0; }
     /* Altura FIJA proporcional a la foto (933x1400 → 150vw) para que la imagen se vea
@@ -1004,6 +1060,7 @@
       </div>
     </div>
   </div>
+  <div class="hero-duo" id="heroDuo" hidden></div>
 </section>
 
 <!-- ===== FILOSOFÍA ===== -->
@@ -1265,7 +1322,7 @@
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.45';
+const STORE_VERSION = 'v6.46';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -1670,6 +1727,18 @@ function renderHero() {
   clearInterval(heroTimer);
   // Portada de temporada cargada en el panel → hero editorial con sus textos y fotos.
   const pc = portadaCfg();
+  const duo = $('#heroDuo');
+  clearTimeout(duoTimer);
+  if (pc && duo && pc.estilo === 'dos-pantallas') {
+    car.innerHTML = '';
+    if (def) def.hidden = true;
+    hero.classList.remove('has-media', 'is-campaign', 'is-season', 'is-full');
+    hero.classList.add('is-editorial', 'is-duo');
+    renderPortadaDuo(pc);
+    return;
+  }
+  if (duo) { duo.hidden = true; duo.innerHTML = ''; }
+  hero.classList.remove('is-duo');
   if (pc && def) {
     car.innerHTML = '';
     def.hidden = false;
@@ -1716,9 +1785,99 @@ function portadaCfg() {
     texto: String(c.portada_texto || '').trim(),
     boton: String(c.portada_boton || '').trim(),
     href: /^[\w-]+$/.test(col) ? '#/shop/' + col : '#/shop',
-    estilo: String(c.portada_estilo || '').trim() === 'completa' ? 'completa' : 'costado',
+    estilo: ['completa', 'dos-pantallas'].includes(String(c.portada_estilo || '').trim()) ? String(c.portada_estilo).trim() : 'costado',
+    fondo: /^#[0-9a-f]{6}$/i.test(String(c.portada_fondo || '').trim()) ? String(c.portada_fondo).trim() : '',
+    triptico: portadaTriptico(c.portada_triptico),
     fotos,
   };
+}
+// Tríptico de la segunda pantalla: [{ foto, producto }] (producto = id o slug, opcional).
+function portadaTriptico(v) {
+  let t = [];
+  try { t = JSON.parse(v || '[]'); } catch (_) { t = []; }
+  if (!Array.isArray(t)) return [];
+  return t.map(x => (typeof x === 'string' ? { foto: x } : x))
+    .filter(x => x && typeof x.foto === 'string' && x.foto.trim())
+    .slice(0, 3)
+    .map(x => ({ foto: x.foto.trim(), producto: String(x.producto || '').trim() }));
+}
+// ---------- portada en dos pantallas ----------
+let duoTimer = null, duoIdx = 0, duoManual = false;
+const MQ_DUO_DESK = window.matchMedia ? matchMedia('(min-width: 861px)') : null;
+function renderPortadaDuo(pc) {
+  const duo = $('#heroDuo'), hero = $('#hero');
+  if (!duo) return;
+  hero.style.setProperty('--duo-bg', pc.fondo || '#efefe3');
+  const alt = `Campaña ${pc.titulo} — MV Leather Studio`;
+  const items = pc.triptico.map(it => {
+    const p = it.producto ? findProductByRef(it.producto) : null;
+    return { foto: it.foto, p, href: p ? '?producto=' + encodeURIComponent(p.slug || p.id) : pc.href };
+  });
+  duo.innerHTML = `
+    <div class="duo-screen duo-portada active">
+      <div class="duo-foto"><img src="${esc(pc.fotos[0])}" alt="${esc(alt)}" loading="eager" fetchpriority="high" decoding="async"></div>
+      <div class="duo-copy">
+        ${pc.kicker ? `<span class="hero-kicker">${esc(pc.kicker)}</span>` : ''}
+        <h1>${esc(pc.titulo)}</h1>
+        ${pc.texto ? `<p>${esc(pc.texto)}</p>` : ''}
+        ${pc.boton ? `<a class="hero-link" href="${esc(pc.href)}">${esc(pc.boton)}</a>` : ''}
+      </div>
+    </div>
+    ${items.length ? `<div class="duo-screen duo-galeria">
+      <div class="duo-triptico duo-trip">
+        ${items.map(it => `<a class="duo-item" href="${esc(it.href)}"${it.p ? ` data-duo-prod="${esc(it.p.id)}"` : ''} aria-label="${esc(it.p ? 'Ver ' + it.p.nombre : 'Ver la colección ' + pc.titulo)}">
+          <img src="${esc(it.foto)}" alt="${esc(it.p ? it.p.nombre : alt)}" loading="lazy" decoding="async">
+          ${it.p ? `<span class="duo-cap">${esc(it.p.nombre)}</span>` : ''}
+        </a>`).join('')}
+      </div>
+      <div class="duo-gdots" aria-hidden="true">${items.map((_, i) => `<span class="duo-gdot ${i === 0 ? 'active' : ''}"></span>`).join('')}</div>
+    </div>
+    <div class="duo-dots">
+      <button class="duo-dot active" data-duo-go="0" aria-label="Ver portada"></button>
+      <button class="duo-dot" data-duo-go="1" aria-label="Ver fotos de la colección"></button>
+    </div>` : ''}`;
+  duo.hidden = false;
+  duoIdx = 0; duoManual = false;
+  duo.classList.remove('on-trip');
+  if (!duo.dataset.bound) {
+    duo.dataset.bound = '1';
+    duo.addEventListener('click', e => {
+      const dot = e.target.closest('[data-duo-go]');
+      if (dot) { duoManual = true; clearTimeout(duoTimer); duoGo(+dot.dataset.duoGo); return; }
+      const it = e.target.closest('[data-duo-prod]');
+      if (it && store.productos.some(p => p.id === it.dataset.duoProd)) { e.preventDefault(); openProduct(it.dataset.duoProd); }
+    });
+    duo.addEventListener('mouseenter', () => clearTimeout(duoTimer));
+    duo.addEventListener('mouseleave', duoAuto);
+    duo.addEventListener('scroll', e => {
+      const t = e.target;
+      if (!t.classList || !t.classList.contains('duo-trip')) return;
+      const i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth));
+      duo.querySelectorAll('.duo-gdot').forEach((d, k) => d.classList.toggle('active', k === i));
+    }, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) duoAuto(); else clearTimeout(duoTimer); });
+    if (MQ_DUO_DESK && MQ_DUO_DESK.addEventListener) MQ_DUO_DESK.addEventListener('change', duoAuto);
+  }
+  duoAuto();
+}
+function duoGo(i) {
+  const duo = $('#heroDuo'); if (!duo) return;
+  const scr = duo.querySelectorAll('.duo-screen'); if (scr.length < 2) return;
+  duoIdx = (i + scr.length) % scr.length;
+  scr.forEach((x, k) => x.classList.toggle('active', k === duoIdx));
+  duo.querySelectorAll('.duo-dot').forEach((d, k) => d.classList.toggle('active', k === duoIdx));
+  duo.classList.toggle('on-trip', duoIdx === 1);
+}
+// Pasa sola sólo en computadora, con la pestaña visible, sin «reducir movimiento»
+// y mientras la clienta no haya tocado los indicadores. Portada 6 s, tríptico 9 s.
+function duoAuto() {
+  clearTimeout(duoTimer);
+  const duo = $('#heroDuo');
+  if (!duo || duo.hidden || duoManual || document.hidden) return;
+  if (duo.querySelectorAll('.duo-screen').length < 2) return;
+  if (!(MQ_DUO_DESK && MQ_DUO_DESK.matches)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  duoTimer = setTimeout(() => { duoGo(duoIdx + 1); duoAuto(); }, duoIdx === 0 ? 6000 : 9000);
 }
 function renderPortadaTemporada(pc) {
   const def = $('#heroDefault'), fig = $('#heroFigure');

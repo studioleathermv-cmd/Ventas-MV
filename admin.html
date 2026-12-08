@@ -1533,7 +1533,13 @@
             <select id="cfgPortadaEstilo">
               <option value="costado">Texto a la izquierda, foto a la derecha</option>
               <option value="completa">Foto a todo el ancho, texto encima</option>
+              <option value="dos-pantallas">Dos pantallas: portada con degradado y después tríptico</option>
             </select></label>
+          <label class="pt-duo"><span>Color del panel (el del fondo de la foto 1)</span>
+            <span style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="cfgPortadaFondo" value="#efefe3" style="width:52px; height:36px; padding:0; border:none; background:none;">
+              <button type="button" class="btn-secondary" id="portadaFondoAuto">Tomar color de la foto 1</button>
+            </span></label>
         </div>
         <div style="margin-top:12px;">
           <span style="font-size:13px; font-weight:600;">Fotos</span>
@@ -1542,6 +1548,13 @@
           <input type="file" id="portadaFotosFile" accept="image/*" multiple style="display:none;">
           <button type="button" class="btn-secondary" id="portadaFotosBtn">＋ Subir fotos</button>
           <span id="portadaFotosMsg" style="font-size:12px; color:#8e8e93; margin-left:8px;"></span>
+        </div>
+        <div class="pt-duo" style="margin-top:14px;">
+          <span style="font-size:13px; font-weight:600;">Tríptico (segunda pantalla)</span>
+          <p style="font-size:12px; color:var(--muted, #8e8e93); margin:4px 0 8px;">Izquierda, centro (más ancha) y derecha. Cada foto lleva a la prenda elegida; sin prenda, lleva a la colección. En el celular se ven de a una, deslizando.</p>
+          <div id="portadaTripGrid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;"></div>
+          <input type="file" id="portadaTripFile" accept="image/*" style="display:none;">
+          <span id="portadaTripMsg" style="font-size:12px; color:#8e8e93;"></span>
         </div>
         <div class="actions" style="margin-top:12px;">
           <button type="button" id="btnGuardarPortada" class="btn-primary">Guardar portada</button>
@@ -1910,7 +1923,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.41';
+const APP_VERSION = 'v6.42';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -3450,7 +3463,7 @@ async function bootApp() {
       .select('*')
       .order('orden', { ascending: true })
       .order('created_at', { ascending: false });
-    if (!error && data) { state.productos = data; renderTienda(); if (!_cupones.length) loadCupones(); if (!_media.length) loadMedia(); }
+    if (!error && data) { state.productos = data; renderTienda(); renderPortadaTrip(); if (!_cupones.length) loadCupones(); if (!_media.length) loadMedia(); }
   } catch (e) { console.warn('Tienda: productos no disponibles aún.'); }
   // 2. Fetch fresh desde Supabase
   try {
@@ -5440,6 +5453,53 @@ function fillTiendaCfgForm() {
 
 // ====== Portada de temporada (tienda_config: portada_*) ======
 let _portadaFotos = [];
+let _portadaTrip = [{ foto: '', producto: '' }, { foto: '', producto: '' }, { foto: '', producto: '' }];
+let _portadaTripSlot = 0;
+function syncPortadaEstilo() {
+  const duo = document.getElementById('cfgPortadaEstilo')?.value === 'dos-pantallas';
+  document.querySelectorAll('#portadaBody .pt-duo').forEach(el => { el.style.display = duo ? '' : 'none'; });
+}
+function renderPortadaTrip() {
+  const grid = document.getElementById('portadaTripGrid'); if (!grid) return;
+  const prods = (state.productos || []).slice().sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
+  const lugar = ['Izquierda', 'Centro', 'Derecha'];
+  grid.innerHTML = _portadaTrip.map((it, i) => `
+    <div>
+      <div style="position:relative; aspect-ratio:2/3; border-radius:8px; overflow:hidden; background:#f2f2f7; display:flex; align-items:center; justify-content:center;">
+        ${it.foto ? `<img src="${escapeHtml(it.foto)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">` : '<span style="font-size:12px; color:#8e8e93;">Sin foto</span>'}
+        <span style="position:absolute; top:4px; left:4px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; border-radius:6px; padding:2px 6px;">${lugar[i]}</span>
+      </div>
+      <div style="display:flex; gap:6px; margin:6px 0;">
+        <button type="button" class="btn-secondary" data-pt-subir="${i}" style="flex:1; padding:6px 4px; font-size:12px;">${it.foto ? 'Cambiar' : '＋ Foto'}</button>
+        ${it.foto ? `<button type="button" class="btn-secondary" data-pt-quitar="${i}" style="padding:6px 8px; font-size:12px;" title="Quitar">✕</button>` : ''}
+      </div>
+      <select data-pt-prod="${i}" style="width:100%; font-size:12px;">
+        <option value="">Sin prenda (va a la colección)</option>
+        ${prods.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === it.producto ? 'selected' : ''}>${escapeHtml(p.nombre || '')}</option>`).join('')}
+      </select>
+    </div>`).join('');
+}
+// Color promedio del borde derecho de una imagen (donde va el degradado hacia el panel).
+function colorBordeDerecho(src) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = 60, h = Math.round(60 * img.naturalHeight / img.naturalWidth) || 90;
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+        const d = cx.getImageData(Math.round(w * .88), Math.round(h * .06), w - Math.round(w * .88), Math.round(h * .62)).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; }
+        const hx = v => Math.round(v / n).toString(16).padStart(2, '0');
+        res('#' + hx(r) + hx(g) + hx(b));
+      } catch (e) { rej(e); }
+    };
+    img.onerror = rej;
+    img.src = src;
+  });
+}
 function fillPortadaForm() {
   const c = state.tiendaCfg || {};
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
@@ -5447,7 +5507,13 @@ function fillPortadaForm() {
   set('cfgPortadaTitulo', c.portada_titulo);
   set('cfgPortadaTexto', c.portada_texto);
   set('cfgPortadaBoton', c.portada_boton);
-  set('cfgPortadaEstilo', c.portada_estilo === 'completa' ? 'completa' : 'costado');
+  set('cfgPortadaEstilo', ['completa', 'dos-pantallas'].includes(c.portada_estilo) ? c.portada_estilo : 'costado');
+  set('cfgPortadaFondo', /^#[0-9a-f]{6}$/i.test(c.portada_fondo || '') ? c.portada_fondo : '#efefe3');
+  let t = [];
+  try { t = JSON.parse(c.portada_triptico || '[]'); } catch (_) { t = []; }
+  _portadaTrip = [0, 1, 2].map(i => ({ foto: (t[i] && t[i].foto) || '', producto: (t[i] && t[i].producto) || '' }));
+  renderPortadaTrip();
+  syncPortadaEstilo();
   const sel = document.getElementById('cfgPortadaColeccion');
   if (sel) {
     const actual = c.portada_coleccion ?? TIENDA_COLECCION_DEFAULT;
@@ -5503,6 +5569,39 @@ document.getElementById('portadaFotosFile')?.addEventListener('change', async (e
     }
   }
 });
+document.getElementById('cfgPortadaEstilo')?.addEventListener('change', syncPortadaEstilo);
+document.getElementById('portadaFondoAuto')?.addEventListener('click', async () => {
+  if (!_portadaFotos[0]) { showToast('Primero subí la foto 1', '#ff9500'); return; }
+  try { document.getElementById('cfgPortadaFondo').value = await colorBordeDerecho(_portadaFotos[0]); showToast('✓ Color tomado de la foto 1', '#34c759'); }
+  catch (e) { console.error(e); showToast('No se pudo leer el color de la foto', '#ff3b30'); }
+});
+document.getElementById('portadaTripGrid')?.addEventListener('click', (e) => {
+  const up = e.target.closest('[data-pt-subir]');
+  if (up) { _portadaTripSlot = +up.dataset.ptSubir; document.getElementById('portadaTripFile').click(); return; }
+  const q = e.target.closest('[data-pt-quitar]');
+  if (q) { _portadaTrip[+q.dataset.ptQuitar].foto = ''; renderPortadaTrip(); }
+});
+document.getElementById('portadaTripGrid')?.addEventListener('change', (e) => {
+  const s = e.target.closest('[data-pt-prod]');
+  if (s) _portadaTrip[+s.dataset.ptProd].producto = s.value;
+});
+document.getElementById('portadaTripFile')?.addEventListener('change', async (e) => {
+  const f = (e.target.files || [])[0];
+  e.target.value = '';
+  if (!f) return;
+  const msg = document.getElementById('portadaTripMsg');
+  try {
+    if (msg) msg.textContent = 'Subiendo foto…';
+    const { url, enStorage } = await procesarYSubirFoto(f, 1800, 0.82, 'productos/portada');
+    if (!enStorage) { if (msg) msg.textContent = '⚠️ No se pudo subir a Storage. Probá de nuevo.'; return; }
+    _portadaTrip[_portadaTripSlot].foto = url;
+    renderPortadaTrip();
+    if (msg) msg.textContent = '';
+  } catch (err) {
+    console.error('portada tríptico', err);
+    if (msg) msg.textContent = 'No se pudo procesar la foto. Probá con otra imagen.';
+  }
+});
 async function guardarPortada() {
   const val = id => (document.getElementById(id).value || '').trim();
   const rows = [
@@ -5513,6 +5612,8 @@ async function guardarPortada() {
     { clave: 'portada_coleccion', valor: val('cfgPortadaColeccion') },
     { clave: 'portada_estilo', valor: val('cfgPortadaEstilo') },
     { clave: 'portada_fotos', valor: JSON.stringify(_portadaFotos) },
+    { clave: 'portada_fondo', valor: val('cfgPortadaFondo') },
+    { clave: 'portada_triptico', valor: JSON.stringify(_portadaTrip.filter(t => t.foto)) },
   ].map(r => ({ ...r, updated_at: new Date().toISOString() }));
   try {
     const { error } = await sb.from('tienda_config').upsert(rows, { onConflict: 'clave' });
