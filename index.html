@@ -127,7 +127,7 @@
   .brand-name { font-family: var(--serif); font-size: 24px; font-weight: 600; letter-spacing: 1.2px; white-space: nowrap; text-transform: uppercase; }
   .nav-links { display: flex; gap: 38px; justify-content: center; align-items: center; padding: 2px 0 14px; }
   .nav-links > a, .nav-shop-trigger { text-transform: uppercase; }
-  .nav-links a { font-size: 12px; letter-spacing: 3px; color: var(--ink); font-weight: 400; transition: opacity .2s; }
+  .nav-links a { font-size: 13.5px; letter-spacing: 3px; color: var(--ink); font-weight: 400; transition: opacity .2s; }
   .nav-links a:hover { opacity: .55; }
   /* Shop dropdown (colecciones) */
   .nav-shop { position: relative; display: inline-flex; align-items: center; }
@@ -249,9 +249,9 @@
     -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0,0,0,.5) 63%, rgba(0,0,0,.12) 68%, transparent 72%);
             mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0,0,0,.5) 63%, rgba(0,0,0,.12) 68%, transparent 72%); }
   .duo-copy { align-self: center; justify-self: center; text-align: center; padding: 40px clamp(24px, 4vw, 64px); margin-left: -6vw; position: relative; z-index: 2; }
-  .duo-copy .hero-kicker { color: #131313; margin-bottom: 26px; }
+  .duo-copy .hero-kicker { color: #131313; margin-bottom: 26px; font-size: 12.5px; letter-spacing: 3.6px; }
   .hero.is-duo .duo-copy h1 { font-family: var(--display); font-style: italic; font-weight: 300; text-transform: lowercase; letter-spacing: -0.01em; font-size: clamp(96px, 11.5vw, 190px); line-height: .86; color: #131313; margin: 0; }
-  .duo-copy p { margin: 26px auto 0; max-width: 340px; font-family: var(--display); font-style: italic; font-size: clamp(20px, 1.65vw, 24px); line-height: 1.35; color: #4a4540; }
+  .hero.is-duo .duo-copy p { margin: 30px auto 0; max-width: 340px; font-family: var(--display); font-style: italic; font-size: clamp(20px, 1.65vw, 24px); line-height: 1.35; color: #4a4540; }
   .duo-copy .hero-link { display: inline-block; margin-top: 58px; color: #131313; border: 1px solid #131313; padding: 14px 40px 13px; font-size: 10.5px; letter-spacing: 3.2px; font-weight: 400; text-transform: uppercase; transition: background .35s ease, color .35s ease; }
   .duo-copy .hero-link:hover { background: #131313; color: #fff; opacity: 1; letter-spacing: 3.2px; }
   .duo-triptico { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; height: 100%; }
@@ -917,7 +917,7 @@
 
   /* Shop now por categoría (de toda la tienda): 4 fotos en primer plano, nombre abajo */
   .cats-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 7vw, 100px) clamp(16px, 3.4vw, 48px); }
-  .cats-title { text-align: center; font-family: var(--sans); font-weight: 300; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); margin: 0 0 clamp(30px, 4.4vw, 62px); }
+  .cats-title { text-align: center; font-family: var(--sans); font-weight: 400; font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); margin: 0 0 clamp(30px, 4.4vw, 56px); }
   .cats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.7vw, 26px); }
   .cat-card { display: block; text-decoration: none; color: var(--ink); }
   .cat-media { display: block; position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: #d9d9d6; }
@@ -1143,6 +1143,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 <section class="statement home-sec">
   <div class="wrap statement-inner">
     <h2>Piezas que trascienden temporadas.<br>Hechas para formar parte de tu historia.</h2>
+    <a class="statement-link" href="#/historia">Conocé más →</a>
   </div>
 </section>
 
@@ -1163,28 +1164,6 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
       <a class="ig-handle" id="igFollowBtn" href="#" target="_blank" rel="noopener">@mv.leather.studio →</a>
     </div>
     <div class="ig-feed" id="igGrid"></div>
-  </div>
-</section>
-
-<!-- ===== LO ESENCIAL ===== -->
-<section class="esencial home-sec">
-  <div class="wrap">
-    <p class="esencial-eyebrow">Lo esencial</p>
-    <div class="esencial-grid">
-      <div class="esencial-col">
-        <span class="esencial-label">Hecho a mano</span>
-        <p class="esencial-concept">Cada pieza, una por una</p>
-      </div>
-      <div class="esencial-col">
-        <span class="esencial-label">Cuero noble</span>
-        <p class="esencial-concept">Genuino, argentino, elegido a mano</p>
-      </div>
-      <div class="esencial-col">
-        <span class="esencial-label">Para siempre</span>
-        <p class="esencial-concept">Pensadas para durar una vida</p>
-      </div>
-    </div>
-    <div class="esencial-more"><a class="statement-link" href="#/historia">Conocé nuestra historia →</a></div>
   </div>
 </section>
 
@@ -1399,7 +1378,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.50';
+const STORE_VERSION = 'v6.51';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -1615,14 +1594,14 @@ async function fetchCatalogoPublico() {
 const VISTA_NUEVA = {
   portada_eyebrow: "Spring Summer 26/27",
   portada_titulo: "Sinergia",
-  portada_texto: "",
-  portada_boton: "Ver colección",
+  portada_texto: "Distintas formas, una misma esencia.",
+  portada_boton: "Shop now",
   portada_coleccion: "sinergia-ss26",
   portada_estilo: "dos-pantallas",
   portada_fondo: "#f1f1e8",
   portada_fotos: "[\"assets/sinergia/14.jpg\"]",
   portada_triptico: "[{\"foto\":\"assets/sinergia/20.jpg\"},{\"foto\":\"assets/sinergia/17.jpg\"},{\"foto\":\"assets/sinergia/19.jpg\"}]",
-  home_categorias: "{\"titulo\":\"Shop now\",\"items\":[{\"label\":\"Camperas de cuero\",\"categoria\":\"Camperas\",\"foto\":\"assets/sinergia/16.jpg\",\"foco\":\"50% 40%\",\"zoom\":1.25},{\"label\":\"Tapados\",\"categoria\":\"Tapados\",\"foto\":\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/a4a4932c-ba98-4ea1-87a1-12e78238774c/1786843538082-5x2lt7.jpg\",\"foco\":\"50% 35%\",\"zoom\":1.1},{\"label\":\"Camisas\",\"categoria\":\"Camisas\",\"foto\":\"assets/sinergia/1.jpg\",\"foco\":\"50% 38%\",\"zoom\":1.3},{\"label\":\"Bottoms\",\"categoria\":\"Bottoms\",\"foto\":\"assets/sinergia/22.jpg\",\"foco\":\"50% 78%\",\"zoom\":1.6}]}",
+  home_categorias: "{\"titulo\":\"Shop now\",\"items\":[{\"label\":\"Camperas de cuero\",\"categoria\":\"Camperas\",\"foto\":\"assets/sinergia/11.jpg\",\"foco\":\"50% 30%\",\"zoom\":1.15},{\"label\":\"Tapados\",\"categoria\":\"Tapados\",\"foto\":\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/13a073da-eee3-4cb2-882e-1cf35b8b3929/1786843533116-q05mg1.jpg\",\"foco\":\"50% 30%\",\"zoom\":1},{\"label\":\"Camisas\",\"categoria\":\"Camisas\",\"foto\":\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/ff9687fb-cb13-4876-b275-97b13696b434/1786843473089-6ywmel.jpg\",\"foco\":\"50% 30%\",\"zoom\":1.1},{\"label\":\"Bottoms\",\"categoria\":\"Bottoms\",\"foto\":\"assets/sinergia/22.jpg\",\"foco\":\"50% 78%\",\"zoom\":1.6}]}",
   ig_fotos: "[\"assets/sinergia/21.jpg\",\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/05cdb541-8db4-4280-9fee-4b7a71b28742/1786843524060-d57wm5.jpg\",\"assets/sinergia/19.jpg\",\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/60593116-449b-4441-8b41-bdfed6db139b/1786843500811-2hhh44.jpg\",\"assets/sinergia/15.jpg\",\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/a4a4932c-ba98-4ea1-87a1-12e78238774c/1786843538082-5x2lt7.jpg\",\"assets/sinergia/10.jpg\",\"https://hkdirqgkauenehvorweb.supabase.co/storage/v1/object/public/productos/productos/88c01120-92f8-4bef-8ebe-2f41a0d9e535/1786843482762-eb76tf.jpg\",\"assets/sinergia/13.jpg\"]"
 };
 const vistaNueva = () => /[?&]vista=nueva\b/.test(location.search);
