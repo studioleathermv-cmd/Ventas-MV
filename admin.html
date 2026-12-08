@@ -1563,6 +1563,34 @@
     </div>
 
     <div class="card">
+      <div class="tienda-cfg-head" id="homeHead" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+        <h3 style="margin:0;">Home: «Shop now» e Instagram</h3>
+        <span class="caja-chev">▾</span>
+      </div>
+      <div id="homeBody" class="caja-collapsed" style="margin-top:10px;">
+        <span style="font-size:13px; font-weight:600;">Shop now por categoría</span>
+        <p style="font-size:12px; color:var(--muted, #8e8e93); margin:4px 0 8px;">Hasta 4 fotos debajo de la portada. Cada una lleva a su categoría de la tienda. Si no cargás ninguna, vuelve «Nuestros favoritos».</p>
+        <label style="display:block; margin-bottom:10px;"><span>Título</span>
+          <input type="text" id="cfgCatsTitulo" placeholder="Shop now"></label>
+        <div id="homeCatsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px;"></div>
+        <input type="file" id="homeCatsFile" accept="image/*" style="display:none;">
+        <span id="homeCatsMsg" style="font-size:12px; color:#8e8e93;"></span>
+
+        <div style="margin-top:18px;">
+          <span style="font-size:13px; font-weight:600;">Fotos de Instagram (grilla 3×3)</span>
+          <p style="font-size:12px; color:var(--muted, #8e8e93); margin:4px 0 8px;">Hasta 9 fotos, en el orden de acá. Si no cargás ninguna, se usan fotos de productos.</p>
+          <div id="homeIgGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; margin-bottom:10px;"></div>
+          <input type="file" id="homeIgFile" accept="image/*" multiple style="display:none;">
+          <button type="button" class="btn-secondary" id="homeIgBtn">＋ Subir fotos</button>
+          <span id="homeIgMsg" style="font-size:12px; color:#8e8e93; margin-left:8px;"></span>
+        </div>
+        <div class="actions" style="margin-top:12px;">
+          <button type="button" id="btnGuardarHome" class="btn-primary">Guardar home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="tienda-cfg-head" id="tiendaCfgHead" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
         <h3 style="margin:0;">Ajustes de la tienda</h3>
         <span class="caja-chev">▾</span>
@@ -1923,7 +1951,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.42';
+const APP_VERSION = 'v6.43';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -3463,7 +3491,7 @@ async function bootApp() {
       .select('*')
       .order('orden', { ascending: true })
       .order('created_at', { ascending: false });
-    if (!error && data) { state.productos = data; renderTienda(); renderPortadaTrip(); if (!_cupones.length) loadCupones(); if (!_media.length) loadMedia(); }
+    if (!error && data) { state.productos = data; renderTienda(); renderPortadaTrip(); renderHomeCats(); if (!_cupones.length) loadCupones(); if (!_media.length) loadMedia(); }
   } catch (e) { console.warn('Tienda: productos no disponibles aún.'); }
   // 2. Fetch fresh desde Supabase
   try {
@@ -5449,6 +5477,7 @@ function fillTiendaCfgForm() {
   const el = document.getElementById('cfgEmailLogin');
   if (el) el.checked = c.email_login === '1' || c.email_login === 'true';
   fillPortadaForm();
+  fillHomeForm();
 }
 
 // ====== Portada de temporada (tienda_config: portada_*) ======
@@ -5626,6 +5655,173 @@ async function guardarPortada() {
     showToast('Error al guardar la portada', '#ff3b30');
   }
 }
+
+// ====== Home: Shop now por categoría (home_categorias) y fotos de Instagram (ig_fotos) ======
+let _homeCats = [];
+let _homeCatSlot = 0;
+let _homeIg = [];
+function homeCategorias() {
+  const set = new Set();
+  (state.productos || []).forEach(p => { if (p.categoria) set.add(catNorm(p.categoria)); });
+  return [...set].sort((a, b) => a.localeCompare(b, 'es'));
+}
+function fillHomeForm() {
+  const c = state.tiendaCfg || {};
+  let hc = null;
+  try { hc = JSON.parse(c.home_categorias || 'null'); } catch (_) { hc = null; }
+  const tit = document.getElementById('cfgCatsTitulo');
+  if (tit) tit.value = (hc && hc.titulo) || '';
+  const items = hc && Array.isArray(hc.items) ? hc.items : [];
+  _homeCats = [0, 1, 2, 3].map(i => {
+    const x = items[i] || {};
+    const fy = /^\d{1,3}% (\d{1,3})%$/.exec(x.foco || '');
+    return { label: x.label || '', categoria: x.categoria || '', foto: x.foto || '', y: fy ? +fy[1] : 40, zoom: Math.min(2.5, Math.max(1, parseFloat(x.zoom) || 1)) };
+  });
+  try { _homeIg = JSON.parse(c.ig_fotos || '[]'); } catch (_) { _homeIg = []; }
+  if (!Array.isArray(_homeIg)) _homeIg = [];
+  renderHomeCats();
+  renderHomeIg();
+}
+function renderHomeCats() {
+  const grid = document.getElementById('homeCatsGrid'); if (!grid) return;
+  const cats = homeCategorias();
+  grid.innerHTML = _homeCats.map((it, i) => {
+    const opciones = cats.includes(it.categoria) || !it.categoria ? cats : [it.categoria, ...cats];
+    return `
+    <div>
+      <div style="position:relative; aspect-ratio:2/3; border-radius:8px; overflow:hidden; background:#f2f2f7; display:flex; align-items:center; justify-content:center;">
+        ${it.foto ? `<img src="${escapeHtml(it.foto)}" alt="" style="width:100%; height:100%; object-fit:cover; object-position:50% ${it.y}%; transform:scale(${it.zoom}); transform-origin:50% ${it.y}%; display:block;">` : '<span style="font-size:12px; color:#8e8e93;">Sin foto</span>'}
+        <span style="position:absolute; top:4px; left:4px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; border-radius:6px; padding:2px 6px;">${i + 1}</span>
+      </div>
+      <div style="display:flex; gap:6px; margin:6px 0;">
+        <button type="button" class="btn-secondary" data-hc-subir="${i}" style="flex:1; padding:6px 4px; font-size:12px;">${it.foto ? 'Cambiar' : '＋ Foto'}</button>
+        ${it.foto ? `<button type="button" class="btn-secondary" data-hc-quitar="${i}" style="padding:6px 8px; font-size:12px;" title="Quitar">✕</button>` : ''}
+      </div>
+      <input type="text" data-hc-label="${i}" value="${escapeHtml(it.label)}" placeholder="Nombre (ej. Camperas de cuero)" style="width:100%; font-size:12px; margin-bottom:6px;">
+      <select data-hc-cat="${i}" style="width:100%; font-size:12px; margin-bottom:6px;">
+        <option value="">Toda la tienda</option>
+        ${opciones.map(k => `<option value="${escapeHtml(k)}" ${k === it.categoria ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}
+      </select>
+      <label style="display:block; font-size:11px; color:#8e8e93;">Encuadre (arriba ↔ abajo)
+        <input type="range" min="0" max="100" step="1" value="${it.y}" data-hc-y="${i}" style="width:100%;"></label>
+      <label style="display:block; font-size:11px; color:#8e8e93;">Acercar
+        <input type="range" min="1" max="2.5" step="0.05" value="${it.zoom}" data-hc-zoom="${i}" style="width:100%;"></label>
+    </div>`;
+  }).join('');
+}
+function homeCatPreview(i) {
+  const img = document.querySelectorAll('#homeCatsGrid > div')[i]?.querySelector('img'); if (!img) return;
+  const it = _homeCats[i];
+  img.style.objectPosition = `50% ${it.y}%`; img.style.transformOrigin = `50% ${it.y}%`; img.style.transform = `scale(${it.zoom})`;
+}
+document.getElementById('homeCatsGrid')?.addEventListener('click', (e) => {
+  const up = e.target.closest('[data-hc-subir]');
+  if (up) { _homeCatSlot = +up.dataset.hcSubir; document.getElementById('homeCatsFile').click(); return; }
+  const q = e.target.closest('[data-hc-quitar]');
+  if (q) { _homeCats[+q.dataset.hcQuitar].foto = ''; renderHomeCats(); }
+});
+document.getElementById('homeCatsGrid')?.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.hcLabel !== undefined) _homeCats[+t.dataset.hcLabel].label = t.value;
+  else if (t.dataset.hcY !== undefined) { _homeCats[+t.dataset.hcY].y = +t.value; homeCatPreview(+t.dataset.hcY); }
+  else if (t.dataset.hcZoom !== undefined) { _homeCats[+t.dataset.hcZoom].zoom = +t.value; homeCatPreview(+t.dataset.hcZoom); }
+});
+document.getElementById('homeCatsGrid')?.addEventListener('change', (e) => {
+  const s = e.target.closest('[data-hc-cat]');
+  if (!s) return;
+  const it = _homeCats[+s.dataset.hcCat];
+  it.categoria = s.value;
+  if (!it.label.trim() && s.value) { it.label = s.value; renderHomeCats(); }
+});
+document.getElementById('homeCatsFile')?.addEventListener('change', async (e) => {
+  const f = (e.target.files || [])[0];
+  e.target.value = '';
+  if (!f) return;
+  const msg = document.getElementById('homeCatsMsg');
+  try {
+    if (msg) msg.textContent = 'Subiendo foto…';
+    const { url, enStorage } = await procesarYSubirFoto(f, 1400, 0.82, 'productos/portada');
+    if (!enStorage) { if (msg) msg.textContent = '⚠️ No se pudo subir a Storage. Probá de nuevo.'; return; }
+    _homeCats[_homeCatSlot].foto = url;
+    renderHomeCats();
+    if (msg) msg.textContent = '';
+  } catch (err) {
+    console.error('home categoría foto', err);
+    if (msg) msg.textContent = 'No se pudo procesar la foto. Probá con otra imagen.';
+  }
+});
+function renderHomeIg() {
+  const grid = document.getElementById('homeIgGrid'); if (!grid) return;
+  const btn = 'border:none; background:rgba(0,0,0,.6); color:#fff; border-radius:6px; width:24px; height:24px; cursor:pointer; font-size:12px; padding:0;';
+  grid.innerHTML = _homeIg.map((u, i) => `
+    <div style="position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:#f2f2f7;">
+      <img src="${escapeHtml(u)}" alt="" style="width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block;">
+      <span style="position:absolute; top:4px; left:4px; background:rgba(0,0,0,.6); color:#fff; font-size:11px; border-radius:6px; padding:2px 6px;">${i + 1}</span>
+      <div style="position:absolute; bottom:4px; left:4px; right:4px; display:flex; justify-content:space-between;">
+        <button type="button" data-ig-mover="${i}" data-dir="-1" title="Mover antes" style="${btn}" ${i === 0 ? 'disabled' : ''}>←</button>
+        <button type="button" data-ig-quitar="${i}" title="Quitar" style="${btn}">✕</button>
+        <button type="button" data-ig-mover="${i}" data-dir="1" title="Mover después" style="${btn}" ${i === _homeIg.length - 1 ? 'disabled' : ''}>→</button>
+      </div>
+    </div>`).join('');
+  const b = document.getElementById('homeIgBtn');
+  if (b) b.disabled = _homeIg.length >= 9;
+}
+document.getElementById('homeIgGrid')?.addEventListener('click', (e) => {
+  const q = e.target.closest('[data-ig-quitar]');
+  if (q) { _homeIg.splice(+q.dataset.igQuitar, 1); renderHomeIg(); return; }
+  const m = e.target.closest('[data-ig-mover]');
+  if (m) {
+    const i = +m.dataset.igMover, j = i + (+m.dataset.dir);
+    if (j < 0 || j >= _homeIg.length) return;
+    [_homeIg[i], _homeIg[j]] = [_homeIg[j], _homeIg[i]];
+    renderHomeIg();
+  }
+});
+document.getElementById('homeIgBtn')?.addEventListener('click', () => document.getElementById('homeIgFile').click());
+document.getElementById('homeIgFile')?.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  const msg = document.getElementById('homeIgMsg');
+  for (const f of files) {
+    if (_homeIg.length >= 9) { if (msg) msg.textContent = 'Ya hay 9 fotos: quitá alguna para sumar otra.'; break; }
+    try {
+      if (msg) msg.textContent = 'Subiendo foto…';
+      const { url, enStorage } = await procesarYSubirFoto(f, 1000, 0.8, 'productos/portada');
+      if (!enStorage) { if (msg) msg.textContent = '⚠️ No se pudo subir a Storage. Probá de nuevo.'; continue; }
+      _homeIg.push(url);
+      renderHomeIg();
+      if (msg) msg.textContent = '';
+    } catch (err) {
+      console.error('home instagram foto', err);
+      if (msg) msg.textContent = 'No se pudo procesar la foto. Probá con otra imagen.';
+    }
+  }
+});
+async function guardarHome() {
+  const items = _homeCats.filter(it => it.foto && it.label.trim()).map(it => ({
+    label: it.label.trim(), categoria: it.categoria, foto: it.foto, foco: `50% ${Math.round(it.y)}%`, zoom: Math.round(it.zoom * 100) / 100,
+  }));
+  if (_homeCats.some(it => it.foto && !it.label.trim())) { showToast('Poné el nombre de cada foto de «Shop now»', '#ff9500'); return; }
+  const titulo = (document.getElementById('cfgCatsTitulo').value || '').trim();
+  const rows = [
+    { clave: 'home_categorias', valor: items.length ? JSON.stringify({ titulo, items }) : '' },
+    { clave: 'ig_fotos', valor: _homeIg.length ? JSON.stringify(_homeIg.slice(0, 9)) : '' },
+  ].map(r => ({ ...r, updated_at: new Date().toISOString() }));
+  try {
+    const { error } = await sb.from('tienda_config').upsert(rows, { onConflict: 'clave' });
+    if (error) throw error;
+    state.tiendaCfg = state.tiendaCfg || {};
+    rows.forEach(r => { state.tiendaCfg[r.clave] = r.valor; });
+    showToast('✓ Home guardada', '#34c759');
+  } catch (err) {
+    console.error(err);
+    showToast('Error al guardar la home', '#ff3b30');
+  }
+}
+document.getElementById('btnGuardarHome')?.addEventListener('click', guardarHome);
+document.getElementById('homeHead')?.addEventListener('click', () => {
+  document.getElementById('homeBody').classList.toggle('caja-collapsed');
+});
 
 async function guardarTiendaCfg() {
   const rows = [

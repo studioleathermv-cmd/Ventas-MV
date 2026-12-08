@@ -1009,8 +1009,62 @@
   .hero-campaign-copy .hero-link:hover { opacity: .7; letter-spacing: 2.2px; }
   @media (max-width: 640px) { .hero-campaign-copy { padding-bottom: clamp(56px, 10vh, 96px); } .hero-campaign-copy h1 { font-size: clamp(46px, 15vw, 76px); } }
 </style>
+<script>
+/* «Coming soon»: mientras MV_GATE sea true, la tienda queda tapada por una pantalla con contraseña
+   (la misma del panel). Es una traba de conveniencia, no seguridad fuerte: el código es público.
+   Para abrir la tienda a todos, poner MV_GATE = false y deployar. */
+var MV_GATE = true, MV_GATE_HASH = '6b6928c46fde709808a78d82fe68e11e4d85a2c079dc8e75b44dcd2af1cd5b71';
+try { if (MV_GATE && localStorage.getItem('mv_gate_ok') !== MV_GATE_HASH) document.documentElement.classList.add('gate-on'); }
+catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
+</script>
+<style>
+  #gate { display: none; }
+  html.gate-on, html.gate-on body { overflow: hidden; height: 100%; }
+  html.gate-on body > *:not(#gate) { display: none !important; }
+  html.gate-on #gate { display: flex; position: fixed; inset: 0; z-index: 99999; background: #f1f1e8; color: #131313;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 22px; }
+  .gate-mono { width: 56px; height: auto; }
+  .gate-word { margin-top: 10px; font-family: "Epilogue", Helvetica, Arial, sans-serif; font-size: 11px; letter-spacing: .42em; text-transform: uppercase; padding-left: .42em; }
+  .gate-title { margin: clamp(48px, 9vh, 90px) 0 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: clamp(54px, 9vw, 110px); line-height: .95; letter-spacing: -0.01em; }
+  .gate-sub { margin: 22px 0 0; font-family: "Epilogue", Helvetica, Arial, sans-serif; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #4a4540; }
+  .gate-form { display: flex; margin-top: clamp(44px, 8vh, 80px); width: 100%; max-width: 340px; border-bottom: 1px solid #131313; }
+  .gate-form input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 2px; font: 16px "Epilogue", Helvetica, Arial, sans-serif; color: #131313; outline: none; }
+  .gate-form button { border: 0; background: transparent; padding: 10px 4px; font: 500 11px "Epilogue", Helvetica, Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #131313; cursor: pointer; }
+  .gate-err { min-height: 18px; margin-top: 10px; font: 12px "Epilogue", Helvetica, Arial, sans-serif; color: #8a3b2e; }
+  .gate-ig { position: absolute; bottom: 28px; font: 12px "Epilogue", Helvetica, Arial, sans-serif; letter-spacing: .08em; color: #131313; text-decoration: none; border-bottom: 1px solid #131313; padding-bottom: 3px; }
+</style>
 </head>
 <body data-route="home">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <img class="gate-mono" src="assets/monogram.png" alt="MV">
+  <div class="gate-word">Leather Studio</div>
+  <h1 class="gate-title" id="gateTitle">Coming soon</h1>
+  <p class="gate-sub">Estamos creando algo nuevo</p>
+  <form class="gate-form" id="gateForm" autocomplete="off">
+    <input type="password" id="gatePwd" placeholder="Contraseña" aria-label="Contraseña">
+    <button type="submit">Entrar →</button>
+  </form>
+  <div class="gate-err" id="gateErr" aria-live="polite"></div>
+  <a class="gate-ig" href="https://instagram.com/mv.leather.studio" target="_blank" rel="noopener">@mv.leather.studio</a>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('gateForm'); if (!f) return;
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = document.getElementById('gatePwd').value, err = document.getElementById('gateErr');
+    if (!window.crypto || !crypto.subtle) { err.textContent = 'Tu navegador no permite validar la contraseña.'; return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      if (hex === MV_GATE_HASH) {
+        try { localStorage.setItem('mv_gate_ok', hex); } catch (_) {}
+        document.documentElement.classList.remove('gate-on');
+        window.dispatchEvent(new Event('resize'));
+      } else { err.textContent = 'Contraseña incorrecta.'; document.getElementById('gatePwd').select(); }
+    });
+  });
+})();
+</script>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <header>
@@ -1345,7 +1399,7 @@
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.48';
+const STORE_VERSION = 'v6.49';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
