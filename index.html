@@ -243,23 +243,21 @@
   .hero-duo { position: relative; height: 84vh; min-height: 560px; max-height: 940px; background: var(--duo-bg, #efefe3); }
   .duo-screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 0s linear 1.4s; z-index: 1; }
   .duo-screen.active { opacity: 1; visibility: visible; transition: opacity 1.4s ease; z-index: 2; }
-  .duo-portada { display: grid; grid-template-columns: 56fr 44fr; }
+  .duo-portada { display: grid; grid-template-columns: 56fr 44fr; background: var(--duo-bg, #efefe3); }
   .duo-foto { position: relative; overflow: hidden; }
   .duo-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0% 16%;
     -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0,0,0,.5) 63%, rgba(0,0,0,.12) 68%, transparent 72%);
             mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0,0,0,.5) 63%, rgba(0,0,0,.12) 68%, transparent 72%); }
   .duo-copy { align-self: center; justify-self: center; text-align: center; padding: 40px clamp(24px, 4vw, 64px); margin-left: -6vw; position: relative; z-index: 2; }
   .duo-copy .hero-kicker { color: #131313; margin-bottom: 26px; }
-  .duo-copy h1 { font-family: var(--display); font-style: italic; font-weight: 300; text-transform: lowercase; letter-spacing: -0.01em; font-size: clamp(70px, 8vw, 138px); line-height: .9; color: #131313; margin: 0; }
+  .hero.is-duo .duo-copy h1 { font-family: var(--display); font-style: italic; font-weight: 300; text-transform: lowercase; letter-spacing: -0.01em; font-size: clamp(96px, 11.5vw, 190px); line-height: .86; color: #131313; margin: 0; }
   .duo-copy p { margin: 26px auto 0; max-width: 340px; font-family: var(--display); font-style: italic; font-size: clamp(20px, 1.65vw, 24px); line-height: 1.35; color: #4a4540; }
-  .duo-copy .hero-link { display: inline-block; margin-top: 40px; color: #131313; border: 1px solid #131313; padding: 14px 40px 13px; font-size: 10.5px; letter-spacing: 3.2px; font-weight: 400; text-transform: uppercase; transition: background .35s ease, color .35s ease; }
+  .duo-copy .hero-link { display: inline-block; margin-top: 58px; color: #131313; border: 1px solid #131313; padding: 14px 40px 13px; font-size: 10.5px; letter-spacing: 3.2px; font-weight: 400; text-transform: uppercase; transition: background .35s ease, color .35s ease; }
   .duo-copy .hero-link:hover { background: #131313; color: #fff; opacity: 1; letter-spacing: 3.2px; }
   .duo-triptico { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; height: 100%; }
   .duo-item { position: relative; overflow: hidden; display: block; background: var(--duo-bg, #efefe3); }
   .duo-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; transition: transform 1.6s ease; }
   .duo-item:hover img { transform: scale(1.025); }
-  .duo-cap { position: absolute; left: 22px; bottom: 22px; z-index: 2; font-family: var(--sans); font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.35); opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s ease; }
-  .duo-item:hover .duo-cap, .duo-item:focus-visible .duo-cap { opacity: 1; transform: none; }
   .duo-dots { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 5; display: flex; justify-content: center; gap: 10px; }
   .duo-dot { width: 26px; height: 14px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
   .duo-dot::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1.5px; background: rgba(19,19,19,.28); transition: background .4s; }
@@ -277,13 +275,12 @@
       -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
               mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%); }
     .duo-copy { margin: -8px 0 0; padding: 8px 24px 52px; }
-    .duo-copy h1 { font-size: clamp(66px, 20vw, 104px); }
+    .hero.is-duo .duo-copy h1 { font-size: clamp(84px, 25vw, 128px); }
     .duo-copy .hero-link { margin-top: 32px; }
     .duo-triptico { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .duo-triptico::-webkit-scrollbar { display: none; }
     .duo-item { flex: 0 0 100%; height: 125vw; max-height: 84vh; scroll-snap-align: start; }
-    .duo-cap { opacity: 1; transform: none; left: 18px; bottom: 44px; }
-    .duo-dots { display: none; }
+      .duo-dots { display: none; }
     .duo-gdots { display: flex; position: absolute; left: 0; right: 0; bottom: 18px; z-index: 5; justify-content: center; gap: 8px; pointer-events: none; }
     .duo-gdot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.55); transition: all .25s; }
     .duo-gdot.active { background: #fff; width: 20px; border-radius: 5px; }
@@ -326,9 +323,10 @@
   }
 
   /* ===== Filosofía (declaración) ===== */
-  .statement { background: var(--beige); }
-  .statement-inner { text-align: center; padding: clamp(78px, 12vw, 150px) 20px; }
-  .statement h2 { font-size: clamp(27px, 4vw, 48px); line-height: 1.18; font-weight: 500; letter-spacing: -0.3px; max-width: 24ch; margin: 0 auto; }
+  .statement { background: var(--duo-bg, var(--beige)); }
+  .statement-inner { text-align: center; padding: clamp(64px, 9vw, 120px) 20px; }
+  .statement h2 { font-size: clamp(34px, 4.6vw, 66px); line-height: 1.08; font-weight: 300; font-style: italic; letter-spacing: -0.01em; max-width: 22ch; margin: 0 auto; }
+  .statement-sub { margin: clamp(18px, 2vw, 26px) 0 0; font-family: var(--sans); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
   .statement-link { display: inline-block; margin-top: clamp(30px, 4vw, 46px); font-family: var(--sans); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; text-decoration: none; transition: opacity .3s; }
   .statement-link:hover { opacity: .55; }
 
@@ -385,7 +383,9 @@
   .btn[disabled] { opacity: .5; cursor: not-allowed; }
 
   /* ===== Trust strip ===== */
-  .esencial { background: var(--beige); }
+  .esencial { background: var(--duo-bg, var(--beige)); }
+  .esencial-more { text-align: center; }
+  .esencial-more .statement-link { margin-top: clamp(30px, 4vw, 48px); }
   .esencial .wrap { padding: clamp(42px, 6vw, 72px) 24px; }
   .esencial-eyebrow { text-align: center; font-size: 10px; letter-spacing: 3.4px; text-transform: uppercase; color: var(--muted); font-weight: 500; font-family: var(--sans); margin: 0 0 clamp(26px, 4vw, 44px); }
   .esencial-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -902,17 +902,32 @@
   .badge-estado { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: #eee6d8; color: var(--leather-dark); font-weight: 600; }
 
   .newsletter { background: var(--surface); border-top: 1px solid var(--line); }
-  /* Instagram — bloque editorial con feed 3×3 (imágenes de la marca) */
-  .ig-editorial { display: grid; grid-template-columns: 40% 60%; align-items: center; gap: clamp(30px, 5vw, 64px); }
-  .ig-title { font-family: var(--display); font-size: clamp(30px, 4vw, 48px); line-height: 1.05; margin: 10px 0 0; color: var(--ink); }
-  .ig-handle { display: inline-block; margin-top: 22px; font-family: var(--sans); font-size: 13px; letter-spacing: .06em; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; text-decoration: none; transition: opacity .3s; }
+  /* Instagram — título centrado y tira de fotos de campaña a todo el ancho */
+  .ig-section { padding: clamp(64px, 8vw, 104px) 0 0; background: var(--bg); }
+  .ig-head { text-align: center; padding: 0 20px clamp(28px, 3.5vw, 44px); }
+  .ig-kicker { display: block; font-family: var(--sans); font-size: 10.5px; letter-spacing: 3.4px; text-transform: uppercase; color: var(--ink); margin-bottom: 14px; }
+  .ig-title { font-family: var(--display); font-style: italic; font-weight: 300; font-size: clamp(34px, 4vw, 56px); line-height: 1.05; margin: 0; color: var(--ink); }
+  .ig-handle { display: inline-block; margin-top: 18px; font-family: var(--sans); font-size: 12px; letter-spacing: .08em; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 4px; text-decoration: none; transition: opacity .3s; }
   .ig-handle:hover { opacity: .55; }
-  .ig-feed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ig-feed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
   .ig-feed:empty { display: none; }
-  .ig-cell { display: block; aspect-ratio: 1; background-size: cover; background-position: center; background-color: var(--media-bg); }
+  .ig-cell { display: block; aspect-ratio: 4 / 5; background-size: cover; background-position: center 22%; background-color: var(--media-bg); transition: opacity .4s; }
+  .ig-cell:hover { opacity: .82; }
   @media (max-width: 760px) {
-    .ig-editorial { grid-template-columns: 1fr; text-align: center; gap: 28px; }
-    .ig-feed { max-width: 420px; margin: 0 auto; }
+    .ig-feed { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  }
+  /* Categorías de la colección: 4 fotos en blanco y negro (primer plano), nombre abajo */
+  .cats-wrap { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 7vw, 100px) clamp(16px, 3.4vw, 48px); }
+  .cats-title { text-align: center; font-family: var(--sans); font-weight: 300; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); margin: 0 0 clamp(30px, 4.4vw, 62px); }
+  .cats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.7vw, 26px); }
+  .cat-card { display: block; text-decoration: none; color: var(--ink); }
+  .cat-media { display: block; position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: #d9d9d6; }
+  .cat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12); transform: scale(var(--z, 1)); transform-origin: var(--f, 50% 40%); transition: filter .9s ease, transform 1.6s ease; }
+  .cat-card:hover .cat-media img { filter: grayscale(0) contrast(1); transform: scale(calc(var(--z, 1) * 1.03)); }
+  .cat-label { display: block; text-align: center; margin-top: 18px; font-family: var(--sans); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; }
+  @media (max-width: 860px) {
+    .cats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cat-label { margin-top: 12px; font-size: 11px; }
   }
 
   /* ===== Cuotas sin interés ===== */
@@ -1063,11 +1078,19 @@
   <div class="hero-duo" id="heroDuo" hidden></div>
 </section>
 
+<!-- ===== CATEGORÍAS DE LA COLECCIÓN (tienda_config: home_categorias) ===== -->
+<section class="cats-sec home-sec" id="catsSec" hidden>
+  <div class="cats-wrap">
+    <h2 class="cats-title" id="catsTitle"></h2>
+    <div class="cats-grid" id="catsGrid"></div>
+  </div>
+</section>
+
 <!-- ===== FILOSOFÍA ===== -->
 <section class="statement home-sec">
   <div class="wrap statement-inner">
-    <h2>Piezas que trascienden temporadas.<br>Hechas para formar parte de tu historia.</h2>
-    <a class="statement-link" href="#/historia">Saber más →</a>
+    <h2>Piezas que trascienden temporadas.</h2>
+    <p class="statement-sub">Hechas para formar parte de tu historia.</p>
   </div>
 </section>
 
@@ -1077,6 +1100,16 @@
     <div class="feat-eyebrow"><span class="eyebrow">Nuestros favoritos</span></div>
     <div class="feat-grid" id="featGrid"></div>
   </div>
+</section>
+
+<!-- ===== INSTAGRAM ===== -->
+<section class="ig-section home-sec" id="instagram" hidden>
+  <div class="ig-head">
+    <span class="ig-kicker">Instagram</span>
+    <h2 class="ig-title">Mirá nuestro Instagram</h2>
+    <a class="ig-handle" id="igFollowBtn" href="#" target="_blank" rel="noopener">@mv.leather.studio →</a>
+  </div>
+  <div class="ig-feed" id="igGrid"></div>
 </section>
 
 <!-- ===== LO ESENCIAL ===== -->
@@ -1097,6 +1130,7 @@
         <p class="esencial-concept">Pensadas para durar una vida</p>
       </div>
     </div>
+    <div class="esencial-more"><a class="statement-link" href="#/historia">Conocé nuestra historia →</a></div>
   </div>
 </section>
 
@@ -1192,17 +1226,6 @@
   </div>
 </section>
 
-<!-- ===== INSTAGRAM ===== -->
-<section class="section ig-section home-sec" id="instagram" hidden>
-  <div class="wrap ig-editorial">
-    <div class="ig-text">
-      <span class="eyebrow">Community</span>
-      <h2 class="ig-title">Follow our world.</h2>
-      <a class="ig-handle" id="igFollowBtn" href="#" target="_blank" rel="noopener">@mv.leather.studio →</a>
-    </div>
-    <div class="ig-feed" id="igGrid" aria-hidden="true"></div>
-  </div>
-</section>
 
 <!-- ===== NEWSLETTER ===== -->
 <section class="newsletter home-sec">
@@ -1322,7 +1345,7 @@
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.46';
+const STORE_VERSION = 'v6.47';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -1584,6 +1607,7 @@ async function init() {
   renderToolbar();
   renderColecciones();
   renderDestacadas();
+  renderCategorias();
   renderGrid();
   renderStat();
   renderStoreRating();
@@ -1686,15 +1710,40 @@ function renderInstagram() {
   const sec = $('#instagram'); if (!sec) return;
   const handle = (store.cfg.instagram || DEFAULT_IG_HANDLE || '').replace(/^@/, '').trim();
   // Feed 3×3 con imágenes reales de la marca (primeras fotos de productos).
-  const imgs = [];
-  (store.productos || []).forEach(p => { const a = arr(p.imagenes); if (a[0]) imgs.push(a[0]); });
-  const grid = imgs.slice(0, 9);
+  // Fotos de campaña cargadas en ig_fotos; si no hay, primeras fotos de productos.
+  let imgs = [];
+  try { imgs = JSON.parse(store.cfg.ig_fotos || '[]'); } catch (_) { imgs = []; }
+  imgs = Array.isArray(imgs) ? imgs.filter(u => typeof u === 'string' && u.trim()) : [];
+  if (!imgs.length) (store.productos || []).forEach(p => { const a = arr(p.imagenes); if (a[0]) imgs.push(a[0]); });
+  const grid = imgs.slice(0, 6);
   if (!handle && !grid.length) { sec.hidden = true; return; }
   sec.hidden = false;
   const btn = $('#igFollowBtn');
   if (btn) { btn.href = handle ? `https://instagram.com/${handle}` : '#'; btn.textContent = (handle ? '@' + handle : 'Ver el perfil') + ' →'; }
   const g = $('#igGrid');
-  if (g) g.innerHTML = grid.map(src => `<span class="ig-cell" style="background-image:url('${esc(src)}')"></span>`).join('');
+  const url = handle ? `https://instagram.com/${handle}` : '#';
+  if (g) g.innerHTML = grid.map(src => `<a class="ig-cell" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Ver en Instagram" style="background-image:url('${esc(src)}')"></a>`).join('');
+}
+// ---------- categorías de la colección (tienda_config: home_categorias) ----------
+// { titulo, items: [{ label, categoria, foto, foco: '50% 40%', zoom: 1.4 }] }. Si está cargado,
+// reemplaza a «Nuestros favoritos».
+function renderCategorias() {
+  const sec = $('#catsSec'), grid = $('#catsGrid'); if (!sec || !grid) return;
+  let c = null;
+  try { c = JSON.parse(store.cfg.home_categorias || 'null'); } catch (_) { c = null; }
+  const items = (c && Array.isArray(c.items) ? c.items : []).filter(x => x && x.foto && x.label).slice(0, 4);
+  if (!items.length) { sec.hidden = true; return; }
+  $('#catsTitle').textContent = String(c.titulo || '').trim();
+  grid.innerHTML = items.map(x => {
+    const foco = /^\d{1,3}% \d{1,3}%$/.test(x.foco || '') ? x.foco : '50% 40%';
+    const zoom = Math.min(2.5, Math.max(1, parseFloat(x.zoom) || 1));
+    return `<a class="cat-card" href="#/shop" data-home-cat="${esc(x.categoria || '')}">
+      <span class="cat-media"><img src="${esc(x.foto)}" alt="${esc(x.label)}" loading="lazy" decoding="async" style="--f:${foco}; --z:${zoom}"></span>
+      <span class="cat-label">${esc(x.label)}</span>
+    </a>`;
+  }).join('');
+  sec.hidden = false;
+  const fav = $('#destacada'); if (fav) fav.hidden = true;
 }
 
 // ---------- carrusel de portada (fotos + videos) ----------
@@ -1807,7 +1856,7 @@ const MQ_DUO_DESK = window.matchMedia ? matchMedia('(min-width: 861px)') : null;
 function renderPortadaDuo(pc) {
   const duo = $('#heroDuo'), hero = $('#hero');
   if (!duo) return;
-  hero.style.setProperty('--duo-bg', pc.fondo || '#efefe3');
+  document.documentElement.style.setProperty('--duo-bg', pc.fondo || '#efefe3');
   const alt = `Campaña ${pc.titulo} — MV Leather Studio`;
   const items = pc.triptico.map(it => {
     const p = it.producto ? findProductByRef(it.producto) : null;
@@ -1827,7 +1876,6 @@ function renderPortadaDuo(pc) {
       <div class="duo-triptico duo-trip">
         ${items.map(it => `<a class="duo-item" href="${esc(it.href)}"${it.p ? ` data-duo-prod="${esc(it.p.id)}"` : ''} aria-label="${esc(it.p ? 'Ver ' + it.p.nombre : 'Ver la colección ' + pc.titulo)}">
           <img src="${esc(it.foto)}" alt="${esc(it.p ? it.p.nombre : alt)}" loading="lazy" decoding="async">
-          ${it.p ? `<span class="duo-cap">${esc(it.p.nombre)}</span>` : ''}
         </a>`).join('')}
       </div>
       <div class="duo-gdots" aria-hidden="true">${items.map((_, i) => `<span class="duo-gdot ${i === 0 ? 'active' : ''}"></span>`).join('')}</div>
@@ -3076,6 +3124,14 @@ $('#toolbar').addEventListener('change', (e) => {
 $('#colecciones').addEventListener('click', (e) => {
   const card = e.target.closest('[data-prod]');
   if (card) openProduct(card.dataset.prod);
+});
+$('#catsGrid')?.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-home-cat]'); if (!a) return;
+  e.preventDefault();
+  const cat = a.dataset.homeCat;
+  store.coleccion = null;
+  store.filtro = cat && categorias().includes(cat) ? cat : 'all';
+  if (location.hash === '#/shop') applyRoute(); else location.hash = '#/shop';
 });
 $('#featGrid').addEventListener('click', (e) => {
   const card = e.target.closest('[data-prod]');
