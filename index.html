@@ -189,6 +189,12 @@
   .hero.is-editorial::after { display: none; }
   /* Hero dividido: texto ~40% a la izquierda · foto ~60% a la derecha */
   .hero-editorial { display: grid; grid-template-columns: minmax(300px, 0.92fr) 1.4fr; align-items: stretch; width: 100%; min-height: 82vh; }
+  /* El atributo hidden tiene que ganarle al display de arriba: si no, la portada vieja
+     se veía mientras cargaba la configuración y después saltaba a la de temporada. */
+  .hero-editorial[hidden], .hero-duo[hidden] { display: none !important; }
+  /* Mientras carga la configuración: fondo liso del color de la portada, sin contenido. */
+  .hero:not(.hero-listo) { min-height: 84vh; background: #efefe3; }
+  .hero:not(.hero-listo) > * { visibility: hidden; }
   .hero-copy { align-self: center; padding: clamp(40px, 5vw, 88px) clamp(30px, 3.6vw, 62px) clamp(40px, 5vw, 88px) clamp(24px, 5vw, 84px); max-width: 520px; position: relative; z-index: 3; }
   .hero.is-editorial h1 { color: var(--ink); font-size: clamp(44px, 5.6vw, 80px); line-height: 1.02; font-weight: 500; letter-spacing: -0.5px; }
   .hero.is-editorial p { color: var(--muted); font-size: 15.5px; line-height: 1.72; margin: 22px 0 34px; max-width: 340px; }
@@ -1118,9 +1124,9 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
       <p>Cuero genuino argentino. Piezas hechas para acompañarte toda la vida.</p>
     </div>
     <div class="hero-figure" id="heroFigure">
-      <img class="hf-slide active" src="assets/productos/campera-jeans/campera-jeans-1.jpg" style="object-position:center 30%" alt="Campaña MV Leather Studio — campera de cuero" loading="eager" aria-hidden="false">
-      <img class="hf-slide" src="assets/productos/falda-botones/falda-botones-1.jpg" style="object-position:center 34%" alt="Campaña MV Leather Studio — falda de cuero" loading="eager" aria-hidden="true">
-      <img class="hf-slide" src="assets/productos/napalan-largo/napalan-largo-1.jpg" style="object-position:center 32%" alt="Campaña MV Leather Studio — tapado largo napalán" loading="eager" aria-hidden="true">
+      <img class="hf-slide active" src="assets/productos/campera-jeans/campera-jeans-1.jpg" style="object-position:center 30%" alt="Campaña MV Leather Studio — campera de cuero" loading="lazy" aria-hidden="false">
+      <img class="hf-slide" src="assets/productos/falda-botones/falda-botones-1.jpg" style="object-position:center 34%" alt="Campaña MV Leather Studio — falda de cuero" loading="lazy" aria-hidden="true">
+      <img class="hf-slide" src="assets/productos/napalan-largo/napalan-largo-1.jpg" style="object-position:center 32%" alt="Campaña MV Leather Studio — tapado largo napalán" loading="lazy" aria-hidden="true">
       <div class="hf-dots" aria-hidden="true">
         <button class="hf-dot active" data-hf="0" aria-label="Foto 1"></button>
         <button class="hf-dot" data-hf="1" aria-label="Foto 2"></button>
@@ -1378,7 +1384,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.52';
+const STORE_VERSION = 'v6.53';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -1590,6 +1596,8 @@ async function fetchCatalogoPublico() {
   return fetchPublico('productos?select=*&activo=eq.true&order=orden.asc,created_at.desc');
 }
 async function init() {
+  // Si la base no responde en 8 s, mostrar la portada disponible en vez del fondo liso.
+  setTimeout(() => { if (!$('#hero').classList.contains('hero-listo')) renderHero(); }, 8000);
   loadCart();
   loadWish();
   loadRecientes();
@@ -1597,11 +1605,12 @@ async function init() {
   // config + productos + socia + reseñas en paralelo (si hay conexión a Supabase)
   if (sb) {
     renderGridSkeleton();   // placeholder mientras carga el catálogo
-    const [cfgRes, prodRes, sociaRes, revRes] = await Promise.allSettled([
+    const [cfgRes, prodRes, sociaRes, revRes, mediaRes] = await Promise.allSettled([
       sb.from('tienda_config').select('*'),
       sb.from('productos').select('*').eq('activo', true).order('orden', { ascending: true }).order('created_at', { ascending: false }),
       sb.from('socias').select('id,nombre').eq('nombre', 'Tienda Online').maybeSingle(),
       sb.from('resenas').select('producto_id,rating').eq('aprobada', true),
+      sb.from('tienda_media').select('*').eq('activo', true).order('orden', { ascending: true }).order('created_at', { ascending: true }),
     ]);
     if (cfgRes.status === 'fulfilled' && cfgRes.value.data && cfgRes.value.data.length) {
       cfgRes.value.data.forEach(r => { store.cfg[r.clave] = r.valor; });
@@ -1625,10 +1634,7 @@ async function init() {
     if (revRes.status === 'fulfilled' && revRes.value.data) {
       aggregateRatings(revRes.value.data);
     }
-    try {
-      const { data } = await sb.from('tienda_media').select('*').eq('activo', true).order('orden', { ascending: true }).order('created_at', { ascending: true });
-      if (data) store.media = data;
-    } catch (e) { /* tabla nueva: correr 0009 */ }
+    if (mediaRes.status === 'fulfilled' && mediaRes.value.data) store.media = mediaRes.value.data;
     initAuth();
   }
   applyConfig();
@@ -1806,6 +1812,7 @@ function heroSlideHtml(m, i) {
 }
 function renderHero() {
   const car = $('#heroCarousel'), def = $('#heroDefault'), hero = $('#hero');
+  hero.classList.add('hero-listo');
   clearInterval(heroTimer);
   // Portada de temporada cargada en el panel → hero editorial con sus textos y fotos.
   const pc = portadaCfg();
