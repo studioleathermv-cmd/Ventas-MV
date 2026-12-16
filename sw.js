@@ -1,4 +1,4 @@
-const CACHE = 'ventas-mv-v35';
+const CACHE = 'ventas-mv-v36';
 const CORE = ['./manifest.json', './icon-192.png', './icon-512.png', './logo.jpg',
   './assets/hero-1.jpg', './assets/hero-2.jpg', './assets/hero-3.jpg'];
 
@@ -25,7 +25,11 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   // Network-first para las páginas HTML (tienda y admin): evita quedar pegado
   // a una versión vieja tras un deploy.
-  const isPage = url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  // Incluye las direcciones sin extensión (ej. /admin): antes caían en
+  // cache-first y el panel quedaba pegado a una versión vieja.
+  const isPage = e.request.mode === 'navigate'
+    || (e.request.headers.get('accept') || '').includes('text/html')
+    || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage) {
     e.respondWith(
       fetch(e.request).then(res => {
