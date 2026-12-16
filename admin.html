@@ -1274,6 +1274,49 @@
   #productoSheet .precio-row input { flex: 1; min-width: 0; font-weight: 700; }
   /* Grilla de fotos del producto (subir + arrastrar para ordenar) */
   .fotos-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+  /* Formulario de producto: ventana centrada y compacta (antes ocupaba toda la pantalla) */
+  .estado-modal.prod-modal.show { display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .estado-sheet.prod-sheet { width: auto; max-width: 980px; height: auto; max-height: calc(100vh - 48px); padding: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .pf { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .pf-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #e5e5ea; }
+  .pf-head h3 { margin: 0; font-size: 17px; font-weight: 700; }
+  .pf-head h3 span { font-weight: 400; color: #8e8e93; margin-left: 8px; }
+  .pf-x { border: none; background: #f2f2f7; width: 30px; height: 30px; min-height: 0; padding: 0; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; color: #3c3c43; }
+  .pf-body { display: grid; grid-template-columns: 300px minmax(0, 620px); gap: 0 22px; padding: 4px 18px 14px; overflow-y: auto; min-height: 0; }
+  .pf-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .pf-fotos { border-right: 1px solid #eef0f3; padding-right: 18px; }
+  .pf-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #8e8e93; margin-top: 10px; }
+  .pf-sec small, .pf-campo small { text-transform: none; letter-spacing: 0; font-weight: 400; color: #8e8e93; }
+  .pf-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .pf-campo > span { font-size: 12px; font-weight: 600; color: #1c1c1e; white-space: nowrap; }
+  .pf input[type=text], .pf input[type=number], .pf select, .pf textarea { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #d1d1d6; border-radius: 7px; font-size: 15px; font-family: inherit; background: #fff; }
+  .pf textarea { resize: vertical; }
+  .pf input:focus, .pf select:focus, .pf textarea:focus { outline: none; border-color: #1c1c1e; }
+  .pf-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pf-precio { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 4px; }
+  .pf-precio select { padding-left: 6px; padding-right: 2px; }
+  .pf-corto { max-width: 110px; }
+  .pf-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pf-ayuda { font-size: 12px; color: #8e8e93; }
+  .pf-urls summary { font-size: 12px; color: #8e8e93; cursor: pointer; font-weight: 600; }
+  .pf-urls textarea { margin-top: 6px; font-family: monospace; font-size: 12px; }
+  .pf-checks { display: flex; flex-direction: column; gap: 6px; }
+  .pf-checks label { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #1c1c1e; cursor: pointer; }
+  .pf-checks input { -webkit-appearance: checkbox; appearance: auto; width: 17px; height: 17px; padding: 0; margin: 0; flex: none; accent-color: #1c1c1e; }
+  .pf-fotos .fotos-grid { margin-top: 0; }
+  .pf-pie { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid #e5e5ea; background: #fafafa; }
+  .pf-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #d1d1d6; background: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; color: #1c1c1e; }
+  .pf-ok { background: var(--primary, #1c1c1e); color: var(--primary-ink, #fff); border-color: transparent; }
+  @media (max-width: 760px) {
+    .estado-modal.prod-modal.show { padding: 0; align-items: stretch; }
+    .estado-sheet.prod-sheet { max-width: none; width: 100vw; max-height: none; height: 100dvh; border-radius: 0; }
+    .pf-body { grid-template-columns: minmax(0, 1fr); padding: 0 14px 14px; }
+    .pf-fotos { border-right: none; padding-right: 0; order: 2; }
+    .pf-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pf-pie .pf-btn { flex: 1; }
+    .pf input[type=text], .pf input[type=number], .pf select, .pf textarea { font-size: 16px; } /* evita el zoom de iOS */
+  }
   .foto-item { position: relative; width: 74px; height: 92px; border-radius: 6px; overflow: hidden; border: 1px solid #e0e0e0; cursor: grab; background: #f2f2f2; }
   .foto-item.dragging { opacity: .4; }
   .foto-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1951,7 +1994,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.43';
+const APP_VERSION = 'v6.44';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -5276,105 +5319,70 @@ async function openProductoModal(id) {
   const opt = (val, sel) => `<option value="${escapeHtml(val)}" ${val === sel ? 'selected' : ''}>${escapeHtml(val)}</option>`;
   const talleChk = TIENDA_TALLES.map(t => `<label class="chip-check"><input type="checkbox" name="talle" value="${t}" ${arr(p.talles).includes(t) ? 'checked' : ''}><span>${t}</span></label>`).join('');
 
+  sheet.classList.add('prod-sheet');
+  modal.classList.add('prod-modal');
   sheet.innerHTML = `
-    <div style="flex:1; display:flex; flex-direction:column; overflow-y: auto;">
-      <h3 style="margin:0 0 16px 0; font-size:20px; font-weight:700; position:sticky; top:0; background:#fff; padding-bottom:12px; border-bottom:1px solid #e5e5ea;">${editing ? 'Editar producto' : '➕ Nuevo producto'}</h3>
-      <form id="prodForm" autocomplete="off" style="display:flex; flex-direction:column; gap:16px; flex:1;">
-
-        <!-- SECCIÓN: INFORMACIÓN BÁSICA -->
-        <div style="border-bottom:1px solid #e5e5ea; padding-bottom:14px;">
-          <h4 style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#8e8e93; margin:0 0 10px 0;">Información básica</h4>
-          <label style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Nombre *</span>
-            <input type="text" name="nombre" value="${escapeHtml(p.nombre)}" required autocapitalize="words" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit;"></label>
-          <label style="display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Descripción</span>
-            <textarea name="descripcion" rows="4" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit; resize:vertical;">${escapeHtml(p.descripcion)}</textarea></label>
-        </div>
-
-        <!-- SECCIÓN: CATEGORIZACIÓN -->
-        <div style="border-bottom:1px solid #e5e5ea; padding-bottom:14px;">
-          <h4 style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#8e8e93; margin:0 0 10px 0;">Categorización</h4>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-            <label style="display:flex; flex-direction:column; gap:6px;">
-              <span style="font-size:13px; font-weight:600; color:#000;">Categoría</span>
-              <select name="categoria" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit; background:white; cursor:pointer;"><option value="">Elegir</option>${TIENDA_CATEGORIAS.map(c => opt(c, p.categoria)).join('')}</select></label>
-            <label style="display:flex; flex-direction:column; gap:6px;">
-              <span style="font-size:13px; font-weight:600; color:#000;">Tipo de cuero</span>
-              <select name="material" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit; background:white; cursor:pointer;"><option value="">Elegir</option>${TIENDA_MATERIALES.map(m => `<option value="${escapeHtml(m)}" ${m === p.material ? 'selected' : ''}>${escapeHtml(materialLabel(m))}</option>`).join('')}</select></label>
-          </div>
-          <label style="display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Colección — dónde aparece en Shop All</span>
-            <select name="coleccion" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit; background:white; cursor:pointer;">${TIENDA_COLECCIONES.map(c => `<option value="${escapeHtml(c.slug)}" ${c.slug === (p.coleccion || TIENDA_COLECCION_DEFAULT) ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}</select></label>
-        </div>
-
-        <!-- SECCIÓN: PRECIOS Y STOCK -->
-        <div style="border-bottom:1px solid #e5e5ea; padding-bottom:14px;">
-          <h4 style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#8e8e93; margin:0 0 10px 0;">Precios y stock</h4>
-          <label style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Precio *</span>
-            <div style="display:grid; grid-template-columns:100px 1fr; gap:8px;">
-              <select name="moneda" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit; background:white; cursor:pointer;">${opt('ARS', p.moneda)}${opt('USD', p.moneda)}</select>
-              <input type="number" step="0.01" name="precio" inputmode="decimal" value="${p.precio}" required style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit;"></div></label>
-          <label style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Precio anterior <span style="color:#8e8e93; font-weight:400;">(para mostrar % off)</span></span>
-            <input type="number" step="0.01" name="precio_anterior" inputmode="decimal" value="${p.precio_anterior ?? ''}" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit;"></label>
-          <label style="display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Stock <span style="color:#8e8e93; font-weight:400;">(vacío = a pedido)</span></span>
-            <input type="number" step="1" name="stock" inputmode="numeric" value="${p.stock ?? ''}" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit;"></label>
-        </div>
-
-        <!-- SECCIÓN: TALLES Y COLORES -->
-        <div style="border-bottom:1px solid #e5e5ea; padding-bottom:14px;">
-          <h4 style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#8e8e93; margin:0 0 10px 0;">Variantes</h4>
-          <label style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Colores <span style="color:#8e8e93; font-weight:400;">(separados por coma)</span></span>
-            <input type="text" name="colores" value="${escapeHtml(arr(p.colores).join(', '))}" placeholder="Negro, Marrón, Camel" autocapitalize="words" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit;"></label>
-          <div>
-            <span style="font-size:13px; font-weight:600; color:#000; display:block; margin-bottom:8px;">Talles disponibles</span>
-            <div class="chip-check-row" style="display:flex; flex-wrap:wrap; gap:8px;">${talleChk}</div>
-          </div>
-        </div>
-
-        <!-- SECCIÓN: FOTOS -->
-        <div style="border-bottom:1px solid #e5e5ea; padding-bottom:14px;">
-          <h4 style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#8e8e93; margin:0 0 10px 0;">📸 Fotos</h4>
-          <p style="font-size:13px; color:#3c3c43; margin:0 0 12px 0;">Arrastrá para ordenar — la primera es la portada</p>
-          <div class="fotos-grid" id="fotosGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:8px; margin-bottom:12px;"></div>
+    <form id="prodForm" class="pf" autocomplete="off">
+      <div class="pf-head">
+        <h3>${editing ? 'Editar producto' : 'Nuevo producto'}${editing && p.nombre ? `<span>${escapeHtml(p.nombre)}</span>` : ''}</h3>
+        <button type="button" class="pf-x" id="prodCerrar" aria-label="Cerrar">×</button>
+      </div>
+      <div class="pf-body">
+        <div class="pf-col pf-fotos">
+          <div class="pf-sec">Fotos <small>arrastrá para ordenar; la primera es la portada</small></div>
+          <div class="fotos-grid" id="fotosGrid"></div>
           <input type="file" id="fotosFile" accept="image/*" multiple style="display:none;">
-          <button type="button" class="btn-secondary" id="fotosBtn" style="margin-bottom:8px;">＋ Subir fotos</button>
-          <span id="fotosMsg" style="font-size:12px; color:#8e8e93; margin-left:8px;"></span>
-          <details style="margin-top:8px;"><summary style="font-size:12px; color:#8e8e93; cursor:pointer; font-weight:600;">🔗 Pegar URLs (avanzado)</summary>
-            <textarea id="imagenesText" name="imagenes" rows="3" style="resize:vertical; margin-top:8px; width:100%; padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-family:monospace; font-size:13px;" placeholder="https://...jpg"></textarea>
+          <div class="pf-fila"><button type="button" class="pf-btn" id="fotosBtn">＋ Subir fotos</button><span id="fotosMsg" class="pf-ayuda"></span></div>
+          <details class="pf-urls"><summary>Pegar URLs (avanzado)</summary>
+            <textarea id="imagenesText" name="imagenes" rows="3" placeholder="https://...jpg"></textarea>
           </details>
+          <div class="pf-sec">Estado</div>
+          <div class="pf-checks">
+            <label><input type="checkbox" name="activo" ${p.activo ? 'checked' : ''}> Visible en la tienda</label>
+            <label><input type="checkbox" name="destacado" ${p.destacado ? 'checked' : ''}> Destacado</label>
+          </div>
+          <label class="pf-campo pf-corto"><span>Orden <small>menor = primero</small></span>
+            <input type="number" step="1" name="orden" inputmode="numeric" value="${p.orden ?? 0}"></label>
         </div>
-
-        <!-- SECCIÓN: ORDENAMIENTO Y VISIBILIDAD -->
-        <div style="border-bottom:1px solid #e5e5ea; padding-bottom:14px;">
-          <h4 style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:#8e8e93; margin:0 0 10px 0;">Ordenamiento</h4>
-          <label style="display:flex; flex-direction:column; gap:6px;">
-            <span style="font-size:13px; font-weight:600; color:#000;">Orden <span style="color:#8e8e93; font-weight:400;">(menor = primero)</span></span>
-            <input type="number" step="1" name="orden" inputmode="numeric" value="${p.orden ?? 0}" style="padding:10px; border:1px solid #d1d1d6; border-radius:8px; font-size:16px; font-family:inherit;"></label>
+        <div class="pf-col">
+          <div class="pf-sec">Datos</div>
+          <label class="pf-campo"><span>Nombre *</span>
+            <input type="text" name="nombre" value="${escapeHtml(p.nombre)}" required autocapitalize="words"></label>
+          <label class="pf-campo"><span>Descripción</span>
+            <textarea name="descripcion" rows="3">${escapeHtml(p.descripcion)}</textarea></label>
+          <div class="pf-g3">
+            <label class="pf-campo"><span>Categoría</span>
+              <select name="categoria"><option value="">Elegir</option>${TIENDA_CATEGORIAS.map(c => opt(c, p.categoria)).join('')}</select></label>
+            <label class="pf-campo"><span>Tipo de cuero</span>
+              <select name="material"><option value="">Elegir</option>${TIENDA_MATERIALES.map(m => `<option value="${escapeHtml(m)}" ${m === p.material ? 'selected' : ''}>${escapeHtml(materialLabel(m))}</option>`).join('')}</select></label>
+            <label class="pf-campo"><span>Colección</span>
+              <select name="coleccion">${TIENDA_COLECCIONES.map(c => `<option value="${escapeHtml(c.slug)}" ${c.slug === (p.coleccion || TIENDA_COLECCION_DEFAULT) ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}</select></label>
+          </div>
+          <div class="pf-sec">Precio y stock</div>
+          <div class="pf-g3">
+            <label class="pf-campo"><span>Precio *</span>
+              <div class="pf-precio"><select name="moneda">${opt('ARS', p.moneda)}${opt('USD', p.moneda)}</select><input type="number" step="0.01" name="precio" inputmode="decimal" value="${p.precio}" required></div></label>
+            <label class="pf-campo"><span>Precio anterior <small>% off</small></span>
+              <input type="number" step="0.01" name="precio_anterior" inputmode="decimal" value="${p.precio_anterior ?? ''}"></label>
+            <label class="pf-campo"><span>Stock <small>vacío = a pedido</small></span>
+              <input type="number" step="1" name="stock" inputmode="numeric" value="${p.stock ?? ''}"></label>
+          </div>
+          <div class="pf-sec">Variantes</div>
+          <label class="pf-campo"><span>Colores <small>separados por coma</small></span>
+            <input type="text" name="colores" value="${escapeHtml(arr(p.colores).join(', '))}" placeholder="Negro, Marrón, Camel" autocapitalize="words"></label>
+          <div class="pf-campo"><span>Talles</span>
+            <div class="chip-check-row">${talleChk}</div></div>
         </div>
-
-        <!-- SECCIÓN: ESTADO -->
-        <div style="display:flex; gap:16px; padding:12px; background:#f2f2f7; border-radius:8px;">
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
-            <input type="checkbox" name="destacado" ${p.destacado ? 'checked' : ''} style="width:18px; height:18px; cursor:pointer;"><span style="font-size:13px; font-weight:600; color:#000;">⭐ Destacado</span></label>
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
-            <input type="checkbox" name="activo" ${p.activo ? 'checked' : ''} style="width:18px; height:18px; cursor:pointer;"><span style="font-size:13px; font-weight:600; color:#000;">👁 Visible</span></label>
-        </div>
-
-        <!-- BOTONES -->
-        <div style="display:flex; gap:8px; margin-top:12px;">
-          <button type="submit" class="btn-primary" style="flex:1;">${editing ? '💾 Guardar cambios' : '➕ Crear producto'}</button>
-          <button type="button" class="btn-secondary" id="prodCancel">Cancelar</button>
-        </div>
-      </form>
-    </div>`;
+      </div>
+      <div class="pf-pie">
+        <button type="button" class="pf-btn" id="prodCancel">Cancelar</button>
+        <button type="submit" class="pf-btn pf-ok">${editing ? 'Guardar cambios' : 'Crear producto'}</button>
+      </div>
+    </form>`;
 
   modal.classList.add('show');
   document.getElementById('prodCancel').onclick = () => modal.classList.remove('show');
+  document.getElementById('prodCerrar').onclick = () => modal.classList.remove('show');
   initFotosUploader(p);
 
   document.getElementById('prodForm').addEventListener('submit', async (e) => {
