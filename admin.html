@@ -2002,7 +2002,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.46';
+const APP_VERSION = 'v6.47';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -5031,8 +5031,31 @@ function initFotosUploader(p) {
 // La descripción habla solo de la prenda (sin color); la 2ª línea ("En la
 // imagen…") nombra el color de la foto y la tienda la muestra como pie de foto.
 const DESCRIPCIONES_SUGERIDAS = [
-  { t: 'Chaqueta Vortex', kw: ['vortex'],
-    d: 'Chaqueta de cuero de corte corto, con capucha, cierre metálico y puños elastizados.\nEn la imagen la modelo lleva la chaqueta en color naranja.' },
+  // Sinergia · SS 26
+  { t: 'Chaqueta Vortex', kw: ['chaqueta vortex', 'vortex'],
+    d: 'Chaqueta cropped con bolsillos al pecho, cierre metálico y ruedo con cordón. En gamuza o en cuero: el mismo corte, dos personalidades.\nEn la imagen la modelo lleva la chaqueta en gamuza celeste y en cuero negro.' },
+  { t: 'Chaqueta Madonna', kw: ['chaqueta madonna', 'madonna'],
+    d: 'Biker de cuero oversize, con cierre asimétrico y ruedo elastizado. Volumen ochentoso, actitud de hoy.\nEn la imagen la modelo lleva la chaqueta en color negro.' },
+  { t: 'Chaqueta Braids', kw: ['chaqueta braids', 'braids'],
+    d: 'Biker corta de cuero, con cierres metálicos y un trenzado a los lados de la espalda. Un clásico con firma artesanal.\nEn la imagen la modelo lleva la chaqueta en color negro.' },
+  { t: 'Chaqueta Sara', kw: ['chaqueta sara'],
+    d: 'Chaqueta cropped de cuero, con cuello camisero y botonadura al frente. Liviana, versátil y de tono cálido.\nEn la imagen la modelo lleva la chaqueta en color camel.' },
+  { t: 'Chaleco Rocker', kw: ['chaleco rocker', 'rocker'],
+    d: 'Chaleco de cuero de espíritu biker, con solapas amplias y herrajes metálicos. Todo el carácter, sin mangas.\nEn la imagen la modelo lleva el chaleco en color negro.' },
+  { t: 'Vestido Silhoutte', kw: ['vestido silhoutte', 'silhoutte', 'silhouette'],
+    d: 'Vestido corto de cuero, de tiritas finas y caída suelta. Minimalista, sensual y fácil de llevar.\nEn la imagen la modelo lleva el vestido en color negro.' },
+  { t: 'Camisa Pocket', kw: ['camisa pocket', 'pocket'],
+    d: 'Camisa de cuero de calce relajado, con bolsillo al pecho, broches y puños con vuelta. Luminosa y atemporal.\nEn la imagen la modelo lleva la camisa en color crudo.' },
+  { t: 'Bermuda Mia', kw: ['bermuda mia'],
+    d: 'Bermuda de cuero de tiro alto y aire sastrero, con presillas y pierna recta. El largo justo para el verano.\nEn la imagen la modelo lleva la bermuda en color crudo.' },
+  { t: 'Short Bow', kw: ['short bow'],
+    d: 'Short de cuero de tiro alto, con cintura fruncida y lazo anudado. Juguetón y sofisticado a la vez.\nEn la imagen la modelo lleva el short en color cognac.' },
+  { t: 'Short Gia', kw: ['short gia'],
+    d: 'Short de cuero de tiro alto, con presillas y botón metálico. Corto, estructurado y con actitud.\nEn la imagen la modelo lleva el short en color negro.' },
+  { t: 'Pantalon Sara', kw: ['pantalon sara'],
+    d: 'Pantalón cargo de cuero, de pierna ancha y bolsillos laterales. Utilitario en la forma, sofisticado en el material.\nEn la imagen la modelo lleva el pantalón en color camel.' },
+  { t: 'Falda Nera', kw: ['falda nera'],
+    d: 'Minifalda de cuero de tiro alto y silueta lápiz. Esencial, ajustada, impecable.\nEn la imagen la modelo lleva la falda en color negro.' },
   { t: 'Chaqueta Bomber', kw: ['chaqueta bomber'],
     d: 'Bomber de cuero de silueta oversize y caída relajada, con puños y ruedo elastizados y cierre metálico al frente. Confeccionado a mano.\nEn la imagen la modelo lleva la chaqueta en color verde.' },
   { t: 'Trench Sol', kw: ['trench sol'],
@@ -5114,7 +5137,8 @@ function openDescripcionesModal() {
     const m = _matchDescripcion(p.nombre);
     const sugerida = m ? m.d : '';
     const yaTiene = (p.descripcion || '').trim();
-    const preSel = !!sugerida;
+    // Sólo vienen tildadas las que todavía no tienen texto: las existentes no se pisan sin querer.
+    const preSel = !!sugerida && !yaTiene;
     return `<div class="desc-row" data-pid="${escapeHtml(p.id)}" style="border:1px solid var(--line,#e5e5ea); border-radius:10px; padding:12px; margin-bottom:10px;">
       <label class="chk-row" style="flex-direction:row; align-items:center; gap:8px; margin-bottom:6px;">
         <input type="checkbox" class="desc-chk" ${preSel ? 'checked' : ''} style="width:auto;">
