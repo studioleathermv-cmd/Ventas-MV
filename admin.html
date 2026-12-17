@@ -1305,6 +1305,14 @@
   .pf-checks label { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #1c1c1e; cursor: pointer; }
   .pf-checks input { -webkit-appearance: checkbox; appearance: auto; width: 17px; height: 17px; padding: 0; margin: 0; flex: none; accent-color: #1c1c1e; }
   .pf-fotos .fotos-grid { margin-top: 0; }
+  .vm-list { display: flex; flex-direction: column; gap: 8px; }
+  .vm-list:empty { display: none; }
+  .vm-row { border: 1px solid #e5e5ea; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .vm-campos { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 6px; align-items: center; }
+  .vm-fotos { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vm-foto { width: 40px; height: 50px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 4px; overflow: hidden; opacity: .4; background: #f2f2f7; cursor: pointer; flex: none; }
+  .vm-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vm-foto.on { opacity: 1; border-color: #1c1c1e; }
   .pf-pie { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid #e5e5ea; background: #fafafa; }
   .pf-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #d1d1d6; background: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; color: #1c1c1e; }
   .pf-ok { background: var(--primary, #1c1c1e); color: var(--primary-ink, #fff); border-color: transparent; }
@@ -1994,7 +2002,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.45';
+const APP_VERSION = 'v6.46';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -4853,6 +4861,59 @@ function resizeImage(file, maxSide, quality) {
     img.src = URL.createObjectURL(file);
   });
 }
+// ====== Precio por material (tienda_config «variantes:<id>») ======
+let _varMat = [];
+function renderVarMat() {
+  const box = document.getElementById('varMatList'); if (!box) return;
+  const nota = document.getElementById('varMatNota');
+  box.innerHTML = _varMat.map((v, i) => `
+    <div class="vm-row">
+      <div class="vm-campos">
+        <select data-vm-i="${i}" data-vm-f="material">${TIENDA_MATERIALES.map(m => `<option value="${escapeHtml(m)}" ${m === v.material ? 'selected' : ''}>${escapeHtml(materialLabel(m))}</option>`).join('')}</select>
+        <input type="number" step="0.01" inputmode="decimal" data-vm-i="${i}" data-vm-f="precio" placeholder="Precio" value="${escapeHtml(String(v.precio ?? ''))}">
+        <input type="number" step="0.01" inputmode="decimal" data-vm-i="${i}" data-vm-f="precio_anterior" placeholder="Precio anterior" value="${escapeHtml(String(v.precio_anterior ?? ''))}">
+        <button type="button" class="pf-x" data-vm-del="${i}" aria-label="Quitar material">×</button>
+      </div>
+      ${_fotos.length ? `<div class="vm-fotos">${_fotos.map(u => `<button type="button" class="vm-foto ${arr(v.fotos).includes(u) ? 'on' : ''}" data-vm-i="${i}" data-vm-foto="${escapeHtml(u)}" title="Foto de este material"><img src="${escapeHtml(u)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>`).join('');
+  if (nota) nota.textContent = _varMat.length === 1
+    ? 'Agregá al menos 2 materiales para que la tienda muestre el selector.'
+    : _varMat.length > 1 ? 'Tocá las fotos de cada material (sin marcar, se ven todas). El primero es el que se ve al abrir la prenda.' : '';
+}
+function wireVarMat(p) {
+  const box = document.getElementById('varMatList'), add = document.getElementById('varMatAdd');
+  if (!box || !add) return;
+  const upd = (e) => {
+    const el = e.target.closest('[data-vm-f]'); if (!el) return;
+    const v = _varMat[Number(el.dataset.vmI)]; if (v) v[el.dataset.vmF] = el.value;
+  };
+  box.addEventListener('input', upd);
+  box.addEventListener('change', upd);
+  box.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-vm-del]');
+    if (del) { _varMat.splice(Number(del.dataset.vmDel), 1); renderVarMat(); return; }
+    const f = e.target.closest('[data-vm-foto]');
+    if (f) {
+      const v = _varMat[Number(f.dataset.vmI)]; if (!v) return;
+      const u = f.dataset.vmFoto;
+      v.fotos = arr(v.fotos).includes(u) ? arr(v.fotos).filter(x => x !== u) : [...arr(v.fotos), u];
+      f.classList.toggle('on');
+    }
+  });
+  add.onclick = () => {
+    const form = document.getElementById('prodForm');
+    const usados = _varMat.map(v => v.material);
+    if (!_varMat.length) {
+      // El primero arranca con el material y el precio que ya tiene la prenda.
+      const m = form.material.value || TIENDA_MATERIALES[0];
+      _varMat.push({ material: m, precio: form.precio.value, precio_anterior: form.precio_anterior.value, fotos: [] });
+      usados.push(m);
+    }
+    _varMat.push({ material: TIENDA_MATERIALES.find(m => !usados.includes(m)) || TIENDA_MATERIALES[0], precio: '', precio_anterior: '', fotos: [] });
+    renderVarMat();
+  };
+  renderVarMat();
+}
 function renderFotosGrid(skipText) {
   const grid = document.getElementById('fotosGrid');
   const txt = document.getElementById('imagenesText');
@@ -4864,6 +4925,7 @@ function renderFotosGrid(skipText) {
       <button type="button" class="foto-del" data-del="${i}" title="Quitar">×</button>
     </div>`).join('') : '<span class="fotos-empty">Todavía no hay fotos. Tocá "Subir fotos".</span>';
   if (txt && !skipText) txt.value = _fotos.join('\n');
+  renderVarMat();
   grid.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { _fotos.splice(parseInt(b.dataset.del, 10), 1); _fotosDirty = true; renderFotosGrid(); });
   let dragI = null;
   grid.querySelectorAll('.foto-item').forEach(it => {
@@ -5319,6 +5381,13 @@ async function openProductoModal(id) {
   const opt = (val, sel) => `<option value="${escapeHtml(val)}" ${val === sel ? 'selected' : ''}>${escapeHtml(val)}</option>`;
   const talleChk = TIENDA_TALLES.map(t => `<label class="chip-check"><input type="checkbox" name="talle" value="${t}" ${arr(p.talles).includes(t) ? 'checked' : ''}><span>${t}</span></label>`).join('');
 
+  _varMat = [];
+  if (editing) {
+    try {
+      const v = JSON.parse((state.tiendaCfg || {})['variantes:' + editing.id] || '[]');
+      if (Array.isArray(v)) _varMat = v.map(x => ({ material: x.material, precio: x.precio ?? '', precio_anterior: x.precio_anterior ?? '', fotos: arr(x.fotos) }));
+    } catch (_) { _varMat = []; }
+  }
   sheet.classList.add('prod-sheet');
   modal.classList.add('prod-modal');
   sheet.innerHTML = `
@@ -5367,6 +5436,9 @@ async function openProductoModal(id) {
             <label class="pf-campo"><span>Stock <small>vacío = a pedido</small></span>
               <input type="number" step="1" name="stock" inputmode="numeric" value="${p.stock ?? ''}"></label>
           </div>
+          <div class="pf-sec">Precio por material <small>opcional, si la prenda viene en más de un material</small></div>
+          <div id="varMatList" class="vm-list"></div>
+          <div class="pf-fila"><button type="button" class="pf-btn" id="varMatAdd">＋ Agregar material</button><span id="varMatNota" class="pf-ayuda"></span></div>
           <div class="pf-sec">Variantes</div>
           <label class="pf-campo"><span>Colores <small>separados por coma</small></span>
             <input type="text" name="colores" value="${escapeHtml(arr(p.colores).join(', '))}" placeholder="Negro, Marrón, Camel" autocapitalize="words"></label>
@@ -5384,6 +5456,7 @@ async function openProductoModal(id) {
   document.getElementById('prodCancel').onclick = () => modal.classList.remove('show');
   document.getElementById('prodCerrar').onclick = () => modal.classList.remove('show');
   initFotosUploader(p);
+  wireVarMat(p);
 
   document.getElementById('prodForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -5409,6 +5482,12 @@ async function openProductoModal(id) {
       updated_at: new Date().toISOString(),
     };
     if (!row.nombre) { showToast('Poné un nombre', '#ff9500'); return; }
+    // Precio por material: con 2 o más, el primero define el material y el precio del producto.
+    const vs = _varMat
+      .map(v => ({ material: v.material, precio: num(v.precio), precio_anterior: num(v.precio_anterior), fotos: arr(v.fotos).filter(u => _fotos.includes(u)) }))
+      .filter(v => v.material && v.precio > 0);
+    if (new Set(vs.map(v => v.material)).size !== vs.length) { showToast('Hay un material repetido en «Precio por material»', '#ff9500'); return; }
+    if (vs.length >= 2) { row.material = vs[0].material; row.precio = vs[0].precio; row.precio_anterior = vs[0].precio_anterior; }
     // Candado anti-borrado de fotos: al editar, NUNCA sobrescribimos las fotos
     // salvo que el usuario haya tocado una (subir/borrar/reordenar). Así, editar
     // texto (nombre, categoría, precio, descripción) no puede borrar las fotos,
@@ -5437,6 +5516,16 @@ async function openProductoModal(id) {
         }
       };
       const data = await runSave();
+      if (data && data.id) {
+        const clave = 'variantes:' + data.id;
+        const habia = !!(state.tiendaCfg || {})[clave];
+        if (vs.length >= 2 || habia) {
+          const valor = vs.length >= 2 ? JSON.stringify(vs) : '';
+          const { error: ve } = await sb.from('tienda_config').upsert({ clave, valor }, { onConflict: 'clave' });
+          if (ve) showToast('Producto guardado, pero no los precios por material — ' + (ve.message || 'error'), '#ff9500', 6000);
+          else { state.tiendaCfg = state.tiendaCfg || {}; state.tiendaCfg[clave] = valor; }
+        }
+      }
       if (editing) {
         const idx = state.productos.findIndex(x => x.id === editing.id);
         if (idx >= 0) state.productos[idx] = data;

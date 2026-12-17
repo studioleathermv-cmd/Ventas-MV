@@ -1384,7 +1384,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.55';
+const STORE_VERSION = 'v6.56';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -2108,6 +2108,27 @@ function hermanos(p) {
   const h = store.productos.filter(x => grupoKey(x) === k);
   return h.length > 1 ? h.sort((a, b) => (parseFloat(a.precio) || 0) - (parseFloat(b.precio) || 0)) : [p];
 }
+// ---------- precio por material dentro de un mismo producto ----------
+// Se carga en el panel y se guarda en tienda_config con clave «variantes:<id del producto>»:
+// [{ material, precio, precio_anterior, fotos: [urls] }]. Solo cuenta con 2 o más materiales.
+function variantesMat(p) {
+  if (!p) return [];
+  let v = [];
+  try { v = JSON.parse((store.cfg || {})['variantes:' + p.id] || '[]'); } catch (_) { v = []; }
+  v = (Array.isArray(v) ? v : []).filter(x => x && x.material && (parseFloat(x.precio) || 0) > 0);
+  return v.length >= 2 ? v : [];
+}
+// Producto «visto» con el material elegido: su precio, sus fotos y su material.
+function productoConVariante(p, vi) {
+  const vars = variantesMat(p);
+  if (!vars.length) return p;
+  let i = vi != null ? vi : vars.findIndex(v => v.material === p.material);
+  if (!(i >= 0 && i < vars.length)) i = 0;
+  const v = vars[i];
+  const fotos = arr(v.fotos).filter(Boolean);
+  return { ...p, precio: parseFloat(v.precio) || 0, precio_anterior: parseFloat(v.precio_anterior) || null, material: v.material,
+    imagenes: fotos.length ? fotos : arr(p.imagenes), _varIdx: i, _varLabel: materialLabel(v.material) };
+}
 function hermanoLabel(x) { return materialLabel(x.material) || (arr(x.colores)[0] || '') || x.nombre; }
 // Deja un solo producto por nombre, respetando el orden de la lista.
 function colapsarHermanos(list) {
@@ -2116,6 +2137,12 @@ function colapsarHermanos(list) {
 }
 // Precio que muestra la tarjeta: «Desde» el más barato si los hermanos tienen precios distintos.
 function precioCardHtml(p) {
+  const vars = variantesMat(p);
+  if (vars.length) {
+    const pr = vars.map(v => parseFloat(v.precio) || 0);
+    const min = Math.min(...pr);
+    return new Set(pr).size > 1 ? `Desde ${money(min, p.moneda)}` : money(min, p.moneda);
+  }
   const h = hermanos(p);
   const precios = h.map(x => parseFloat(x.precio) || 0);
   if (h.length > 1 && new Set(precios).size > 1) {
@@ -2429,8 +2456,10 @@ function restaurarMeta() {
   _metaSet('link[rel="canonical"]', 'href', META_DEFAULT.canonical);
   _metaSet('meta[property="og:url"]', 'content', META_DEFAULT.ogUrl);
 }
-function openProduct(id, pushUrl = true) {
-  const p = store.productos.find(x => x.id === id); if (!p) return;
+function openProduct(id, pushUrl = true, vi = null) {
+  const p0 = store.productos.find(x => x.id === id); if (!p0) return;
+  const p = productoConVariante(p0, vi);
+  const vars = variantesMat(p0);
   setMetaProducto(p);
   pushReciente(id);
   const imgs = arr(p.imagenes);
@@ -2457,7 +2486,9 @@ function openProduct(id, pushUrl = true) {
       ${transferHtml(p.precio, p.moneda, 'pm-transfer')}
       ${cuotasHtml(p.precio, p.moneda, 'pm-cuotas')}
       ${descripcionHtml(p.descripcion)}
-      ${hermanos(p).length > 1 ? `<div class="opt-label">Material <span class="opt-val">${esc(hermanoLabel(p))}</span></div>
+      ${vars.length ? `<div class="opt-label">Material <span class="opt-val">${esc(p._varLabel)}</span></div>
+        <div class="opt-row" id="pmVarMat" role="radiogroup" aria-label="Material">${vars.map((v, i) => `<button class="opt ${i === p._varIdx ? 'active' : ''}" data-varmat="${i}" role="radio" aria-checked="${i === p._varIdx}">${esc(materialLabel(v.material))}</button>`).join('')}</div>`
+      : hermanos(p).length > 1 ? `<div class="opt-label">Material <span class="opt-val">${esc(hermanoLabel(p))}</span></div>
         <div class="opt-row" id="pmHermanos" role="radiogroup" aria-label="Material">${hermanos(p).map(x => `<button class="opt ${x.id === p.id ? 'active' : ''}" data-hermano="${esc(String(x.id))}" role="radio" aria-checked="${x.id === p.id}">${esc(hermanoLabel(x))}</button>`).join('')}</div>` : ''}
       <div class="opt-label">Color <span class="opt-val" id="pmColorLbl">${pmState.color ? esc(pmState.color) : ''}</span></div>
         <div class="opt-row swatches" id="pmColors" role="radiogroup" aria-label="Color">${COLORES_CUSTOM.map(c => `<button class="sw ${pmState.color===c.name?'active':''}" data-color="${esc(c.name)}" role="radio" aria-checked="${pmState.color===c.name}" title="${esc(c.name)}" aria-label="${esc(c.name)}"><span class="sw-dot" style="background:${c.hex}"></span></button>`).join('')}</div>
@@ -2564,11 +2595,11 @@ function updateCartBadge() {
   el.textContent = c; el.classList.toggle('show', c > 0);
 }
 function addToCart(p, color, talle, qty = 1) {
-  const key = `${p.id}|${color||''}|${talle||''}`;
+  const key = `${p.id}|${p._varLabel||''}|${color||''}|${talle||''}`;
   const found = store.cart.find(i => i.key === key);
   const cap = tieneStock(p) ? p.stock : Infinity;   // no vender más que el stock real
   if (found) found.qty = Math.min(found.qty + qty, cap);
-  else store.cart.push({ key, id: p.id, nombre: p.nombre, precio: parseFloat(p.precio) || 0, moneda: p.moneda || 'ARS', color: color || '', talle: talle || '', img: arr(p.imagenes)[0] || '', qty: Math.min(qty, cap), rapida: tieneStock(p) });
+  else store.cart.push({ key, id: p.id, nombre: p._varLabel ? `${p.nombre} · ${p._varLabel}` : p.nombre, precio: parseFloat(p.precio) || 0, moneda: p.moneda || 'ARS', color: color || '', talle: talle || '', img: arr(p.imagenes)[0] || '', qty: Math.min(qty, cap), rapida: tieneStock(p) });
   saveCart();
 }
 // Quick-add desde la grilla: si el producto exige elegir entre 2+ colores o talles,
@@ -3368,6 +3399,16 @@ $('#pmodalInner').addEventListener('click', (e) => {
     openLightbox(imgs, Math.max(0, imgs.indexOf(pmState.img)));
     return;
   }
+  const vm = e.target.closest('[data-varmat]');
+  if (vm) {
+    const i = Number(vm.dataset.varmat);
+    if (i === pmState.p._varIdx) return;
+    const { color, talle } = pmState;
+    openProduct(pmState.p.id, false, i);
+    if (color) { const b = $$('#pmColors [data-color]').find(o => o.dataset.color === color); if (b) b.click(); }
+    if (talle) { const b = $$('#pmTalles [data-talle]').find(o => o.dataset.talle === talle); if (b) b.click(); }
+    return;
+  }
   const her = e.target.closest('[data-hermano]');
   if (her) {
     const id = store.productos.find(x => String(x.id) === her.dataset.hermano)?.id;
@@ -3814,7 +3855,7 @@ function productUrl(p) {
 function consultarProductoWhatsapp(p, color, talle) {
   if (!p) return;
   const wa = (store.cfg.whatsapp || '').replace(/[^\d]/g, '');
-  const opts = [color, talle].filter(Boolean).join(' / ');
+  const opts = [p._varLabel, color, talle].filter(Boolean).join(' / ');
   const L = [
     `Hola! Quería consultar por *${p.nombre}*${opts ? ` (${opts})` : ''}.`,
     productUrl(p),

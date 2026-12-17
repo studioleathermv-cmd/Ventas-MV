@@ -67,6 +67,9 @@ every change:
   `fillTiendaCfgForm`, save it in `guardarTiendaCfg`, and read `store.cfg.<clave>` in
   the store. Existing keys include `whatsapp`, `instagram`, `meta_pixel_id`,
   `stats_corte`, `alias_transferencia`, `descuento_transferencia`, `demora_dias`.
+- **Precio por material** de un producto: clave `variantes:<id del producto>` con un JSON
+  `[{material, precio, precio_anterior, fotos:[urls]}]` (2 o más). Lo carga el formulario de producto
+  del panel; la tienda muestra el selector «Material» y el carrito guarda «Nombre · Material» con su precio.
 
 ## Product images live in Supabase Storage
 
