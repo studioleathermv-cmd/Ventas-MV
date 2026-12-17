@@ -1384,7 +1384,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.53';
+const STORE_VERSION = 'v6.54';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -2090,7 +2090,7 @@ function renderDestacadas() {
 // ---------- filtros + grid ----------
 // Normaliza categorías para mostrar y filtrar en plural (unifica el singular viejo
 // —Campera/Tapado— con el plural nuevo, sin tener que reescribir los productos).
-const CAT_ALIAS = { campera: 'Camperas', camperas: 'Camperas', tapado: 'Tapados', tapados: 'Tapados' };
+const CAT_ALIAS = { campera: 'Camperas', camperas: 'Camperas', tapado: 'Tapados', tapados: 'Tapados', vestido: 'Vestidos', vestidos: 'Vestidos' };
 function catNorm(c) {
   const s = (c || '').toString().trim();
   return CAT_ALIAS[s.toLowerCase()] || s;

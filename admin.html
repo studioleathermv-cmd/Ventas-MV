@@ -1994,7 +1994,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ====== SUPABASE ======
-const APP_VERSION = 'v6.44';
+const APP_VERSION = 'v6.45';
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
 const VAPID_PUBLIC_KEY = 'BLjrvDPNcrkfCSsHj2GOe57sWgAuII_0zmWfzrqdq9fyHcyCLtWAIdiJrevjA_U2K9HoHEL8Niq-TO7t1je3zoQ';
@@ -4684,10 +4684,10 @@ function openCobroNuevoModal(v) {
 // ============================================================================
 // ============ TIENDA: gestión de catálogo público ==========================
 // ============================================================================
-const TIENDA_CATEGORIAS = ['Camperas', 'Tapados', 'Camisas', 'Tops', 'Bottoms'];
+const TIENDA_CATEGORIAS = ['Camperas', 'Tapados', 'Camisas', 'Tops', 'Bottoms', 'Vestidos'];
 // Normaliza categorías a plural (unifica el singular viejo Campera/Tapado con el
 // plural nuevo, sin reescribir los productos).
-const CAT_ALIAS = { campera: 'Camperas', camperas: 'Camperas', tapado: 'Tapados', tapados: 'Tapados' };
+const CAT_ALIAS = { campera: 'Camperas', camperas: 'Camperas', tapado: 'Tapados', tapados: 'Tapados', vestido: 'Vestidos', vestidos: 'Vestidos' };
 function catNorm(c) { const s = (c || '').toString().trim(); return CAT_ALIAS[s.toLowerCase()] || s; }
 const TIENDA_MATERIALES = ['Vaca', 'Oveja', 'Gamuza'];
 // Etiquetas lindas del tipo de cuero (los valores guardados siguen siendo
@@ -5352,7 +5352,7 @@ async function openProductoModal(id) {
             <textarea name="descripcion" rows="3">${escapeHtml(p.descripcion)}</textarea></label>
           <div class="pf-g3">
             <label class="pf-campo"><span>Categoría</span>
-              <select name="categoria"><option value="">Elegir</option>${TIENDA_CATEGORIAS.map(c => opt(c, p.categoria)).join('')}</select></label>
+              <select name="categoria"><option value="">Elegir</option>${TIENDA_CATEGORIAS.map(c => opt(c, catNorm(p.categoria))).join('')}</select></label>
             <label class="pf-campo"><span>Tipo de cuero</span>
               <select name="material"><option value="">Elegir</option>${TIENDA_MATERIALES.map(m => `<option value="${escapeHtml(m)}" ${m === p.material ? 'selected' : ''}>${escapeHtml(materialLabel(m))}</option>`).join('')}</select></label>
             <label class="pf-campo"><span>Colección</span>
@@ -5669,7 +5669,8 @@ let _homeCats = [];
 let _homeCatSlot = 0;
 let _homeIg = [];
 function homeCategorias() {
-  const set = new Set();
+  // Las categorías fijas del panel (ej. Vestidos) se ofrecen aunque todavía no haya productos.
+  const set = new Set(TIENDA_CATEGORIAS);
   (state.productos || []).forEach(p => { if (p.categoria) set.add(catNorm(p.categoria)); });
   return [...set].sort((a, b) => a.localeCompare(b, 'es'));
 }
