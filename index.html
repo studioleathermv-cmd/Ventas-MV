@@ -1384,7 +1384,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.56';
+const STORE_VERSION = 'v6.57';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -2139,9 +2139,11 @@ function colapsarHermanos(list) {
 function precioCardHtml(p) {
   const vars = variantesMat(p);
   if (vars.length) {
-    const pr = vars.map(v => parseFloat(v.precio) || 0);
-    const min = Math.min(...pr);
-    return new Set(pr).size > 1 ? `Desde ${money(min, p.moneda)}` : money(min, p.moneda);
+    // Precio del material que se ve en la foto de portada (sin «Desde»).
+    const portada = arr(p.imagenes)[0];
+    let v = vars.find(x => portada && arr(x.fotos).includes(portada)) || vars.find(x => x.material === p.material) || vars[0];
+    const pa = parseFloat(v.precio_anterior) || 0, pr = parseFloat(v.precio) || 0;
+    return `${money(pr, p.moneda)}${pa > pr ? ` <s>${money(pa, p.moneda)}</s>` : ''}`;
   }
   const h = hermanos(p);
   const precios = h.map(x => parseFloat(x.precio) || 0);
