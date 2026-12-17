@@ -1384,7 +1384,7 @@ catch (_) { if (MV_GATE) document.documentElement.classList.add('gate-on'); }
 // ============================================================================
 // Subir este número en cada deploy: sirve para verificar de un vistazo (en el
 // banner de arriba) si estás viendo la versión ya publicada.
-const STORE_VERSION = 'v6.54';
+const STORE_VERSION = 'v6.55';
 try { var _sv = document.getElementById('storeVer'); if (_sv) _sv.textContent = STORE_VERSION; } catch (e) {}
 const SUPABASE_URL  = 'https://hkdirqgkauenehvorweb.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_LuIuNCsxYMtUvmBQ8Ptxtw_khWmynQB';
@@ -2027,7 +2027,7 @@ function railCard(p) {
     <div class="rail-body">
       <div class="rail-cat">${esc(catNorm(p.categoria) || 'Cuero')}</div>
       <div class="rail-name">${esc(p.nombre)}</div>
-      <div class="rail-price">${money(p.precio, p.moneda)}${off ? ` <s>${money(p.precio_anterior, p.moneda)}</s>` : ''}</div>
+      <div class="rail-price">${precioCardHtml(p)}</div>
     </div>
   </article>`;
 }
@@ -2048,8 +2048,8 @@ function productosRecientes() {
 function renderColecciones() {
   const el = $('#colecciones'); if (!el) return;
   if (store.productos.length < 4) { el.innerHTML = ''; return; }
-  const nuevos = [...store.productos].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 10);
-  const ofertas = store.productos.filter(p => p.precio_anterior && p.precio_anterior > p.precio).slice(0, 10);
+  const nuevos = colapsarHermanos([...store.productos].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))).slice(0, 10);
+  const ofertas = colapsarHermanos(store.productos.filter(p => p.precio_anterior && p.precio_anterior > p.precio)).slice(0, 10);
   el.innerHTML = railHtml('Nuevos ingresos', nuevos)
     + railHtml('Ofertas', ofertas);
 }
@@ -2064,7 +2064,7 @@ function featCardHtml(p) {
       <div class="feat-media">${img ? `<img src="${esc(img)}" alt="${esc(p.nombre)}" loading="lazy">` : ''}</div>
       <div class="feat-info-b">
         <span class="feat-name">${esc(p.nombre)}</span>
-        <span class="feat-price">${money(p.precio, p.moneda)}</span>
+        <span class="feat-price">${precioCardHtml(p)}</span>
       </div>
     </a>`;
 }
@@ -2072,7 +2072,7 @@ function renderDestacadas() {
   const el = $('#featGrid'), sec = $('#destacada'); if (!el || !sec) return;
   const list = store.productos || [];
   // 1) Prendas con la estrella ★ (destacado) del admin. 2) respaldo por nombre. 3) primeras.
-  let pick = list.filter(p => p.destacado);
+  let pick = colapsarHermanos(list.filter(p => p.destacado));
   if (!pick.length) pick = FAVORITOS.map(fav => list.find(p => normNombre(p.nombre).includes(fav))).filter(Boolean);
   if (!pick.length) pick = list.slice(0, 6);
   if (!pick.length) { sec.hidden = true; el.innerHTML = ''; return; }
@@ -2099,6 +2099,31 @@ function catNorm(c) {
 // a etiquetas lindas para mostrar en la tienda.
 const MATERIAL_LABEL = { vaca: 'Cuero vacuno', vacuno: 'Cuero vacuno', oveja: 'Cuero ovino', ovino: 'Cuero ovino', gamuza: 'Gamuza' };
 function materialLabel(v) { const k = (v || '').toString().trim().toLowerCase(); return MATERIAL_LABEL[k] || (v || '').toString().trim(); }
+// ---------- productos hermanos (mismo nombre, distinto material) ----------
+// Ej.: «Chaqueta Vortex» en cuero ovino y en gamuza son 2 productos con precio propio.
+// En la grilla se ve una sola tarjeta («Desde $…») y en la ficha un selector de material.
+function grupoKey(p) { return String((p && p.nombre) || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function hermanos(p) {
+  const k = grupoKey(p); if (!k) return [p];
+  const h = store.productos.filter(x => grupoKey(x) === k);
+  return h.length > 1 ? h.sort((a, b) => (parseFloat(a.precio) || 0) - (parseFloat(b.precio) || 0)) : [p];
+}
+function hermanoLabel(x) { return materialLabel(x.material) || (arr(x.colores)[0] || '') || x.nombre; }
+// Deja un solo producto por nombre, respetando el orden de la lista.
+function colapsarHermanos(list) {
+  const vistos = new Set();
+  return list.filter(p => { const k = grupoKey(p); if (!k) return true; if (vistos.has(k)) return false; vistos.add(k); return true; });
+}
+// Precio que muestra la tarjeta: «Desde» el más barato si los hermanos tienen precios distintos.
+function precioCardHtml(p) {
+  const h = hermanos(p);
+  const precios = h.map(x => parseFloat(x.precio) || 0);
+  if (h.length > 1 && new Set(precios).size > 1) {
+    const min = h[precios.indexOf(Math.min(...precios))];
+    return `Desde ${money(min.precio, min.moneda)}`;
+  }
+  return `${money(p.precio, p.moneda)}${p.precio_anterior && p.precio_anterior > p.precio ? ` <s>${money(p.precio_anterior, p.moneda)}</s>` : ''}`;
+}
 function categorias() {
   const set = new Set();
   store.productos.forEach(p => { if (p.categoria) set.add(catNorm(p.categoria)); });
@@ -2304,7 +2329,7 @@ function cardHtml(p) {
       </div>
       <div class="card-body">
         <span class="card-title">${esc(p.nombre)}</span>
-        <span class="card-price">${money(p.precio, p.moneda)}${p.precio_anterior && p.precio_anterior > p.precio ? ` <s>${money(p.precio_anterior, p.moneda)}</s>` : ''}</span>
+        <span class="card-price">${precioCardHtml(p)}</span>
       </div>
     </article>`;
 }
@@ -2333,7 +2358,7 @@ function renderGrid() {
   const agrupar = !store.coleccion && store.filtro !== '__ofertas__';
   if (agrupar) {
     const grupos = COLECCIONES
-      .map(c => ({ c, items: list.filter(p => colProd(p) === c.slug) }))
+      .map(c => ({ c, items: colapsarHermanos(list.filter(p => colProd(p) === c.slug)) }))
       .filter(g => g.items.length);
     if (grupos.length >= 2) {
       grid.className = 'grid-groups';
@@ -2346,7 +2371,7 @@ function renderGrid() {
     }
   }
   grid.className = 'grid view-' + view;
-  grid.innerHTML = list.map(cardHtml).join('');
+  grid.innerHTML = colapsarHermanos(list).map(cardHtml).join('');
 }
 
 // ---------- product modal ----------
@@ -2432,6 +2457,8 @@ function openProduct(id, pushUrl = true) {
       ${transferHtml(p.precio, p.moneda, 'pm-transfer')}
       ${cuotasHtml(p.precio, p.moneda, 'pm-cuotas')}
       ${descripcionHtml(p.descripcion)}
+      ${hermanos(p).length > 1 ? `<div class="opt-label">Material <span class="opt-val">${esc(hermanoLabel(p))}</span></div>
+        <div class="opt-row" id="pmHermanos" role="radiogroup" aria-label="Material">${hermanos(p).map(x => `<button class="opt ${x.id === p.id ? 'active' : ''}" data-hermano="${esc(String(x.id))}" role="radio" aria-checked="${x.id === p.id}">${esc(hermanoLabel(x))}</button>`).join('')}</div>` : ''}
       <div class="opt-label">Color <span class="opt-val" id="pmColorLbl">${pmState.color ? esc(pmState.color) : ''}</span></div>
         <div class="opt-row swatches" id="pmColors" role="radiogroup" aria-label="Color">${COLORES_CUSTOM.map(c => `<button class="sw ${pmState.color===c.name?'active':''}" data-color="${esc(c.name)}" role="radio" aria-checked="${pmState.color===c.name}" title="${esc(c.name)}" aria-label="${esc(c.name)}"><span class="sw-dot" style="background:${c.hex}"></span></button>`).join('')}</div>
       ${talles.length ? `<div class="opt-label">Talle · <span class="link-u" id="pmTalleGuide">guía</span></div>
@@ -2501,7 +2528,7 @@ function setupStickyBuy(p) {
 }
 
 function relatedHtml(p) {
-  const rel = store.productos.filter(x => x.id !== p.id && (catNorm(x.categoria) === catNorm(p.categoria) || x.material === p.material)).slice(0, 4);
+  const rel = colapsarHermanos(store.productos.filter(x => grupoKey(x) !== grupoKey(p) && (catNorm(x.categoria) === catNorm(p.categoria) || x.material === p.material))).slice(0, 4);
   if (!rel.length) return '';
   return `<div class="related"><h3>También te puede gustar</h3><div class="related-grid">${rel.map(r => {
     const img = arr(r.imagenes)[0];
@@ -3339,6 +3366,18 @@ $('#pmodalInner').addEventListener('click', (e) => {
   if (e.target.closest('#pmMain') && pmState.img) {
     const imgs = arr(pmState.p.imagenes);
     openLightbox(imgs, Math.max(0, imgs.indexOf(pmState.img)));
+    return;
+  }
+  const her = e.target.closest('[data-hermano]');
+  if (her) {
+    const id = store.productos.find(x => String(x.id) === her.dataset.hermano)?.id;
+    if (id == null || id === pmState.p.id) return;
+    const { color, talle } = pmState;
+    openProduct(id, false);
+    const np = store.productos.find(x => x.id === id);
+    history.replaceState({ producto: np.slug || np.id }, '', '?producto=' + encodeURIComponent(np.slug || np.id));
+    if (color) { const b = $$('#pmColors [data-color]').find(o => o.dataset.color === color); if (b) b.click(); }
+    if (talle) { const b = $$('#pmTalles [data-talle]').find(o => o.dataset.talle === talle); if (b) b.click(); }
     return;
   }
   const col = e.target.closest('[data-color]');
