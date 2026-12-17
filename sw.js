@@ -1,4 +1,4 @@
-const CACHE = 'ventas-mv-v36';
+const CACHE = 'ventas-mv-v37';
 const CORE = ['./manifest.json', './icon-192.png', './icon-512.png', './logo.jpg',
   './assets/hero-1.jpg', './assets/hero-2.jpg', './assets/hero-3.jpg'];
 
@@ -31,8 +31,10 @@ self.addEventListener('fetch', (e) => {
     || (e.request.headers.get('accept') || '').includes('text/html')
     || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage) {
+    // cache: 'no-cache' = siempre pregunta al servidor si hay versión nueva (GitHub Pages
+    // deja guardar la página 10 min; sin esto, tras un deploy se veía la versión anterior).
     e.respondWith(
-      fetch(e.request).then(res => {
+      fetch(e.request, { cache: 'no-cache' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
         return res;
